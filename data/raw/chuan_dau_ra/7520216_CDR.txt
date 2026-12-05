@@ -1,0 +1,128 @@
+BỘ GIÁO DỤC VÀ ĐÀO TẠO
+TRƯỜNG ĐẠI HỌC MỎ - ĐỊA CHẤT
+
+CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+Độc lập – Tự do – Hạnh phúc
+
+---
+
+**CHUẨN ĐẦU RA CHƯƠNG TRÌNH ĐÀO TẠO**
+*(Ban hành theo Quyết định số        /QĐ-MĐC ngày      tháng      năm 202...*
+*của Hiệu trưởng trường Đại học Mỏ - Địa chất)*
+
+**CHƯƠNG TRÌNH KỸ SƯ ĐIỀU KHIỂN & TỰ ĐỘNG HÓA**
+
+* Tên chương trình: Chương trình Kỹ sư Điều khiển và Tự động hóa
+* Trình độ đào tạo: Đại học
+* Ngành đào tạo: Kỹ thuật Điều khiển và Tự động hóa
+* Mã ngành: 7520216
+* Bằng tốt nghiệp: Kỹ sư
+
+### I. Mục tiêu
+
+* A. Kiến thức cơ sở chuyên môn vững chắc để thích ứng tốt với những công việc khác nhau trong lĩnh vực rộng đồng thời có kiến thức chuyên sâu của một chuyên ngành hẹp của ngành Kỹ thuật Điều khiển và Tự động hoá.
+* B. Kỹ năng chuyên nghiệp và phẩm chất cá nhân cần thiết để thành công trong nghề nghiệp.
+* C. Kỹ năng xã hội cần thiết để làm việc hiệu quả trong nhóm đa ngành và trong môi trường quốc tế.
+* D. Năng lực lập dự án, thiết kế, thực hiện và vận hành các thiết bị, hệ thống đo lường, điều khiển và tự động hoá phù hợp bối cảnh kinh tế, xã hội và môi trường.
+* E. Phẩm chất chính trị, ý thức phục vụ nhân dân, có sức khoẻ, đáp ứng yêu cầu xây dựng và bảo vệ Tổ quốc.
+* F. Người tốt nghiệp chương trình Kỹ sư Điều khiển và Tự động hoá có thể đảm nhiệm công việc với vai trò là:
+  * Kỹ sư quản lý dự án
+  * Kỹ sư thiết kế, phát triển
+  * Kỹ sư vận hành, bảo dưỡng
+  * Kỹ sư kiểm định, đánh giá
+  * Tư vấn thiết kế, giám sát
+  * tại các công ty cung cấp giải pháp hoặc tại các cơ sở ứng dụng giải pháp đo lường, điều khiển và tự động hóa trong hầu hết các lĩnh vực khác nhau của nền kinh tế và quốc phòng.
+
+### II. Chuẩn đầu ra
+
+*Sau khi tốt nghiệp, Kỹ sư kỹ thuật điều khiển và tự động hóa của Trường Mỏ- Địa chất phải có được:*
+
+1) Kiến thức cơ sở, chuyên môn vững chắc để thích ứng tốt với những công việc khác nhau như nghiên cứu, phát triển, tư vấn, quản lý và sản xuất trong lĩnh vực rộng của ngành điều khiển và tự động hóa:
+   * 1.1 Khả năng áp dụng kiến thức cơ sở toán, vật lý, tin học trong mô tả, tính toán và mô phỏng các thiết bị và hệ thống đo lường, điều khiển và tự động hoá.
+   * 1.2 Khả năng áp dụng kiến thức cơ sở lý thuyết mạch điện, tín hiệu, hệ thống và điều khiển, kỹ thuật điện tử và máy tính trong nghiên cứu, phân tích các thiết bị và hệ thống đo lường, điều khiển và tự động hoá.
+   * 1.3 Khả năng áp dụng kiến thức cốt lõi và chuyên sâu của kỹ thuật điều khiển và tự động hóa, kết hợp khả năng khai thác sử dụng các công cụ phần mềm trong thiết kế và đánh giá các giải pháp hệ thống điều khiển và tự động hóa công nghiệp.
+
+2) Kỹ năng chuyên nghiệp và phẩm chất cá nhân cần thiết để thành công trong nghề nghiệp:
+   * 2.1 Lập luận phân tích và giải quyết các vấn đề kỹ thuật.
+   * 2.2 Khả năng thử nghiệm, nghiên cứu và khám phá tri thức.
+   * 2.3 Tư duy hệ thống và tư duy phê bình.
+   * 2.4 Tính năng động, sáng tạo và nghiêm túc.
+   * 2.5 Đạo đức và trách nhiệm nghề nghiệp.
+   * 2.6 Hiểu biết các vấn đề đương đại và ý thức học suốt đời.
+
+3) Kỹ năng xã hội cần thiết để làm việc hiệu quả trong nhóm đa ngành và trong môi trường quốc tế:
+   * 3.1 Kỹ năng tổ chức, lãnh đạo và làm việc theo nhóm (đa ngành).
+   * 3.2 Kỹ năng giao tiếp hiệu quả thông qua viết, thuyết trình, thảo luận, đàm phán, làm chủ tình huống, sử dụng hiệu quả các công cụ và phương tiện hiện đại.
+   * 3.3 Kỹ năng sử dụng tiếng Anh hiệu quả trong công việc, đạt chuẩn năng lực ngoại ngữ theo khung năng lực ngoại ngữ Việt Nam.
+
+4) Năng lực lập dự án, thiết kế, thực hiện và vận hành các thiết bị, hệ thống đo lường, điều khiển và tự động hoá phù hợp bối cảnh kinh tế, xã hội và môi trường.
+   * 4.1 Nhận thức về mối liên hệ mật thiết giữa giải pháp kỹ thuật điều khiển và tự động hoá với các yếu tố kinh tế, xã hội và môi trường trong thế giới toàn cầu hóa.
+   * 4.2 Năng lực nhận biết vấn đề và hình thành ý tưởng giải pháp, để xuất và xây dựng các dự án hệ thống điều khiển và tự động hoá.
+   * 4.3 Năng lực thiết kế hệ thống và thiết bị đo lường, điều khiển và tự động hoá.
+   * 4.4 Năng lực triển khai, chỉnh định và đưa vào vận hành hệ thống và thiết bị đo lường, điều khiển và tự động hoá.
+   * 4.5 Năng lực vận hành, bảo trì hệ thống và thiết bị đo lường, điều khiển và tự động hoá công nghiệp.
+
+5) Phẩm chất chính trị, ý thức phục vụ nhân dân, có sức khoẻ, đáp ứng yêu cầu xây dựng và bảo vệ Tổ quốc:
+   * 5.1 Có trình độ lý luận chính trị theo chương trình quy định chung của Bộ Giáo dục và Đào tạo.
+   * 5.2 Có chứng chỉ Giáo dục quốc phòng-an ninh, và hoàn thành các học phần về Giáo dục thể chất theo quy định chung của Bộ Giáo dục và Đào tạo.
+
+**Bảng 1. Ma trận tích hợp mục tiêu và chuẩn đầu ra của chương trình**
+
+| Mục tiêu | Chuẩn đầu ra | | | | | | | | | | | | | | | | | | |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| | **Kiến thức** | | | **Kỹ năng** | | | | | | **Năng lực** | | | | | | | **Phẩm chất** | |
+| | **1.1** | **1.2** | **1.3** | **2.1** | **2.2** | **2.3** | **2.4** | **2.5** | **2.6** | **3.1** | **3.2** | **3.3** | **4.1** | **4.2** | **4.3** | **4.4** | **4.5** | **5.1** | **5.2** |
+| **A** | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ |
+| **B** | - | - | - | √ | √ | √ | √ | √ | √ | √ | √ | √ | - | - | - | - | - | √ | √ |
+| **C** | √ | - | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ |
+| **D** | - | - | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ | - | - |
+| **E** | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | √ | √ |
+| **F** | - | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ |
+
+*Chuẩn đầu ra đóng vai trò quan trọng cho việc phát triển và đánh giá chương trình đào tạo. Các chỉ báo đánh giá của từng chuẩn đầu ra được dùng làm tham chiếu để đánh giá chuẩn đầu ra của chương trình.*
+
+### III. Thời gian đào tạo và khối lượng kiến thức
+
+#### 3.1 Chương trình đại học
+* Thời gian đào tạo theo thiết kế: 4.5 năm.
+* Khối lượng kiến thức toàn khoá: 153 tín chỉ (TC)
+
+#### 3.2 Chương trình liên thông từ Cao đẳng
+*Áp dụng cho sinh viên đã tốt nghiệp cao đẳng ngành kỹ thuật Điều khiển và Tự động hoá (3 năm) hoặc các ngành gần. Thời gian đào tạo và khối lượng kiến thức phụ thuộc định hướng sinh viên lựa chọn ở chương trình Cao đẳng:*
+* Thời gian đào tạo theo thiết kế: 1 năm.
+* Khối lượng kiến thức toàn khoá: 30 tín chỉ (TC)
+
+### IV. Đối tượng tuyển sinh
+
+4.1 Học sinh tốt nghiệp phổ thông trung học và trúng tuyển vào đại học đăng ký theo nhóm ngành phù hợp của Trường Đại học Mỏ- Địa chất sẽ theo học chương trình 4.5 năm.
+
+4.2 Người tốt nghiệp Cao đẳng, Cao đẳng nghề ngành kỹ thuật Điều khiển và Tự động hoá, Cao đẳng kỹ thuật Điện của Trường đại học Mỏ- Địa chất trúng tuyển vào học chương trình liên thông 1 năm.
+
+4.3 Người tốt nghiệp đại học các ngành khác của Trường đại học Mỏ- Địa chất hoặc của các trường đại học khác có thể học chương trình thứ hai theo quy chế chung của Bộ Giáo dục và Đào tạo và theo những quy định cụ thể của Trường Đại học Mỏ - Địa chất.
+
+### V. Quy trình đào tạo, điều kiện tốt nghiệp
+
+Quy trình đào tạo và điều kiện tốt nghiệp áp dụng Quy chế đào tạo đại học chính quy theo học chế tín chỉ của Trường Đại học Mỏ - Địa chất.
+
+### VI. Các chương trình chuẩn tham khảo
+
+**So sánh chương trình đào tạo**
+
+| Chương trình | Toán/ Khoa học | | Cơ sở ngành/Chuyên ngành | | Kỹ năng | | Tổng |
+|---|---|---|---|---|---|---|---|
+| | **Số TC** | **Tỉ lệ** | **Số TC** | **Tỉ lệ** | **Số TC** | **Tỉ lệ** | |
+| **HUT** | 26 | 20,00% | 96 | 73,85% | 8 | 6,15% | 130 |
+| **HUMG** | 31 | 22,14% | 103 | 73,57% | 6 | 4,29% | 140 |
+| **CTU** | 20 | 14,60% | 107 | 78,10% | 10 | 7,30% | 137 |
+| **UC3M** | 60 | 25,00% | 162 | 67,50% | 18 | 7,50% | 240 |
+
+*Chương trình đào tạo được tham khảo trên khung chương trình đào tạo ngành Kỹ thuật điều khiển và tự động hóa của:*
+* [1]. Bộ giáo dục và đào tạo “Chương trình khung”.
+* [2]. Trường Đại học Bách khoa TP Hồ Chí Minh: “Chương trình đào tạo Kỹ thuật điều khiển và Tự động hóa”
+* [3]. Trường Đại học Cần thơ: “Chương trình đào tạo ngành Kỹ thuật điều khiển và Tự động hóa”
+* [4]. UNIVERSITY CARLOS III OF MADRID – SPAIN “Bachelor in Industrial Electronics and Automation Engineering” https://www.uc3m.es/bachelor-degree/electronic#program
+
+| **TRƯỞNG KHOA** | **HIỆU TRƯỞNG** |
+|:---:|:---:|
+| *(Chữ ký và đóng dấu)* | *(Chữ ký và đóng dấu)* |
+| **PGS. TS Khổng Cao Phong** | |

@@ -1,0 +1,193 @@
+
+```markdown
+# Hệ thống Hỏi đáp Giáo dục & Đào tạo (RAG-Edu)
+
+Hệ thống hỏi đáp tự động dựa trên kiến trúc **RAG (Retrieval-Augmented Generation)** hỗ trợ tra cứu thông tin về chuẩn đầu ra, chương trình đào tạo, quy chế và biểu mẫu học vụ sử dụng mô hình **Google Gemini** và cơ sở dữ liệu vector **ChromaDB**.
+
+---
+
+## 1. Cấu trúc thư mục dự án
+
+```text
+rag-edu/
+├── .env                          # Biến môi trường thực tế (không đẩy lên Git)
+├── .env.example                  # File mẫu cấu hình biến môi trường
+├── .gitignore                    # Bỏ qua .env, .venv/, chroma_db/
+├── requirements.txt              # Danh sách thư viện Python cần thiết
+├── README.md                     # Tài liệu hướng dẫn sử dụng dự án
+├── config.py                     # Cấu hình chung (chunk size, top-k, model...)
+│
+├── data/
+│   ├── raw/                      # Dữ liệu gốc (pdf, txt, md, docx)
+│   │   ├── chuan_dau_ra/
+│   │   ├── bieu_mau/
+│   │   ├── chuong_trinh/
+│   │   └── drives_link/
+│   │       └── drive_links.csv   # Chứa tên file biểu mẫu và URL trên Google Drive
+│   ├── processed/                # Dữ liệu đã qua tiền xử lý
+│   │   ├── chuan_dau_ra/
+│   │   ├── chuong_trinh/
+│   │   └── quy_che/
+│   └── chunks/                   # Dữ liệu sau khi chia nhỏ
+│       ├── chunks.jsonl
+│       └── split_stats.json
+│
+├── chroma_db/                    # Vector store (tự động sinh ra khi chạy build_index)
+│
+├── src/
+│   ├── __init__.py
+│   ├── common/
+│   │   ├── __init__.py
+│   │   └── models.py             # Khởi tạo get_embeddings(), get_llm()
+│   ├── ingestion/
+│   │   ├── __init__.py
+│   │   ├── loader.py             # Đọc tài liệu -> List[Document]
+│   │   ├── splitter.py           # Chia nhỏ văn bản (Chunking)
+│   │   └── indexer.py            # Tạo Embedding và lưu vào ChromaDB
+│   ├── retrieval/
+│   │   ├── __init__.py
+│   │   └── retriever.py          # Tìm kiếm tương đồng (Similarity Search, MMR, lọc metadata)
+│   └── generation/
+│       ├── __init__.py
+│       ├── prompts.py            # Định nghĩa RAG_PROMPT
+│       └── chain.py              # Kết nối Retriever + Prompt + LLM
+│
+├── app/
+│   ├── __init__.py
+│   └── streamlit_app.py          # Giao diện người dùng web với Streamlit
+│
+├── scripts/
+│   ├── __init__.py
+│   ├── build_index.py            # Chạy 1 lần để nạp dữ liệu từ data/raw -> chroma_db
+│   └── ask.py                    # Hỏi đáp trực tiếp qua terminal (dùng để test nhanh)
+│
+├── tests/
+│   └── test_pipeline.py          # Kiểm thử luồng xử lý
+└── notebooks/
+    └── 01_explore.ipynb          # Thử nghiệm tham số chunk size, top-k, embedding
+
+```
+
+---
+
+## 2. Tải mã nguồn & Cập nhật dự án (Git)
+
+### Lần đầu tải dự án về máy:
+
+```bash
+git clone <URL_REPOSITORY_CỦA_BẠN>
+cd rag-edu
+
+```
+
+### Cập nhật code mới nhất từ nhóm (khi có thay đổi):
+
+```bash
+git pull origin main
+
+```
+
+*(Lưu ý: Nếu nhánh chính của repo là `master`, thay `main` bằng `master`).*
+
+---
+
+## 3. Cài đặt môi trường & Cấu hình
+
+### Bước 1: Tạo và kích hoạt môi trường ảo (Virtual Environment)
+
+```bash
+python -m venv .venv
+
+# Đối với Windows:
+.venv\Scripts\activate
+
+# Đối với Linux / macOS:
+source .venv/bin/activate
+
+```
+
+### Bước 2: Cài đặt các thư viện phụ thuộc
+
+```bash
+pip install -r requirements.txt
+
+```
+
+### Bước 3: Lấy API Key và cấu hình file `.env`
+
+1. Truy cập [Google AI Studio](https://aistudio.google.com/) và tạo một **API Key**.
+2. Tạo file `.env` tại thư mục gốc của dự án (có thể copy từ `.env.example`):
+```bash
+# Windows (Command Prompt)
+copy .env.example .env
+
+# Linux / macOS / Git Bash
+cp .env.example .env
+
+```
+
+
+3. Mở file `.env` và điền thông tin cấu hình theo mẫu sau:
+```env
+GOOGLE_API_KEY=dien_api_key_cua_ban_vao_day
+GEMINI_LLM_MODEL=gemini-3.5-flash
+GEMINI_EMBEDDING_MODEL=models/gemini-embedding-001
+
+```
+
+
+
+---
+
+## 4. Hướng dẫn chạy dự án
+
+Đảm bảo bạn đã kích hoạt môi trường ảo (`.venv`) và đang đứng ở thư mục gốc dự án trước khi chạy các lệnh dưới đây.
+
+### Bước 1: Tiền xử lý và trích xuất dữ liệu tài liệu
+
+*(Chỉ cần chạy lại khi có thêm hoặc sửa đổi tài liệu trong thư mục `data/`)*
+
+```bash
+python -c "import json; from pathlib import Path; from src.ingestion.loader import load_all_documents; docs = load_all_documents(); out = Path('data/processed/forms_enriched.json'); out.parent.mkdir(parents=True, exist_ok=True); out.write_text(json.dumps([{'content': d.page_content, 'metadata': d.metadata} for d in docs], ensure_ascii=False, indent=2), encoding='utf-8'); print('Xong:', len(docs), 'docs')"
+
+```
+
+### Bước 2: Tạo Embedding và lưu vào ChromaDB
+
+*(Chỉ cần chạy 1 lần duy nhất để khởi tạo thư mục `chroma_db/`, hoặc chạy lại khi cập nhật dữ liệu mới)*
+
+```bash
+python scripts/build_index.py
+
+```
+
+### Bước 3: Chạy hệ thống hỏi đáp
+
+Bạn có thể chọn một trong hai cách sau để sử dụng hệ thống:
+
+* **Cách 1: Chạy giao diện Web (Khuyên dùng)**
+```bash
+streamlit run app/streamlit_app.py
+
+```
+
+
+Sau khi chạy lệnh, trình duyệt sẽ tự động mở giao diện chat tại địa chỉ `http://localhost:8501`.
+* **Cách 2: Hỏi đáp trực tiếp trên Terminal (Test nhanh)**
+```bash
+python scripts/ask.py
+
+```
+
+
+
+---
+
+## 5. Lưu ý khi vận hành
+
+* **Không cần chạy lại Bước 1 và Bước 2** trong những lần mở ứng dụng tiếp theo nếu dữ liệu gốc không thay đổi; hệ thống sẽ tự động đọc vector đã lưu trong `chroma_db/`.
+* Tuyệt đối không đẩy file `.env` chứa `GOOGLE_API_KEY` cá nhân lên GitHub.
+
+```
+
+```

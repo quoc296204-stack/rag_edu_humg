@@ -1,0 +1,13 @@
+.env
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+chroma_db/
+data/processed/*
+data/chunks/*
+!data/processed/.gitkeep
+!data/chunks/.gitkeep
+.ipynb_checkpoints/
+.pytest_cache/

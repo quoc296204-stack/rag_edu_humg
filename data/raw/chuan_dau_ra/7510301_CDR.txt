@@ -1,0 +1,148 @@
+CHUẨN ĐẦU RA CHƯƠNG TRÌNH ĐÀO TẠO
+*(Kèm theo Quyết định số /QĐ-MĐC ngày tháng năm*
+*của Hiệu trưởng trường Đại học Mỏ - Địa chất)*
+
+**CHƯƠNG TRÌNH ĐÀO TẠO**
+**NGÀNH CÔNG NGHỆ KỸ THUẬT ĐIỆN, ĐIỆN TỬ**
+
+Tên chương trình: Chương trình Kỹ sư Công nghệ điện - điện tử
+Trình độ đào tạo: Đại học
+Ngành đào tạo: Công nghệ kỹ thuật điện, điện tử
+Mã ngành: 7510301
+Bằng tốt nghiệp: Kỹ sư
+
+### I. MỤC TIÊU ĐÀO TẠO
+
+#### 1.1. Mục tiêu chung
+Chương trình đào tạo Kỹ sư ngành Công nghệ kỹ thuật điện, điện tử của Trường Đại học Mỏ - Địa chất nhằm trang bị cho người học sự phát triển toàn diện; có kiến thức thực tế vững chắc, kiến thức lý thuyết toàn diện, chuyên sâu về công nghệ kỹ thuật điện - điện tử, kiến thức cơ bản về khoa học xã hội, chính trị và pháp luật; có phẩm chất chính trị vững vàng, đạo đức và sức khỏe tốt; có khả năng sáng tạo, dẫn dắt trong nghiên cứu, thiết kế, thi công, giám sát, vận hành và bảo dưỡng các hệ thống, thiết bị điện - điện tử, các hệ thống cung cấp và biến đổi điện năng, các hệ thống điều khiển - tự động hoá...; có khả năng đảm nhận các công việc liên quan như nghiên cứu, đào tạo, hỗ trợ, tư vấn, khởi nghiệp và kinh doanh trong lĩnh vực điện và điện tử.
+
+#### 1.2. Mục tiêu cụ thể
+Chương trình đào tạo Kỹ sư Công nghệ điện - điện tử trang bị cho người tốt nghiệp kiến thức, năng lực, phẩm chất và kỹ năng cần thiết để thành công trong hoạt động nghề nghiệp, đó là:
+
+##### 1.2.1. Về kiến thức
+* **M1.** Kiến thức nền tảng về toán học và khoa học cơ bản, kiến thức cơ sở và kiến thức chuyên sâu về Công nghệ kỹ thuật điện, điện tử;
+* **M2.** Kiến thức cơ bản về khoa học xã hội, chính trị và pháp luật, quản lý nhà nước, an ninh, quốc phòng và có đủ sức khỏe trong quá trình hoạt động nghề nghiệp.
+
+##### 1.2.2. Về kỹ năng, thái độ
+* **M3.** Hình thành kỹ năng tự học, kỹ năng giải quyết vấn đề và kỹ năng kỹ thuật trong lĩnh vực Công nghệ kỹ thuật điện - Điện tử;
+* **M4.** Hình thành kỹ năng giao tiếp hiệu quả, có khả năng tổ chức, lãnh đạo và làm việc theo nhóm;
+* **M5.** Hiểu nhu cầu của xã hội, có thái độ yêu nghề, trung thực, có tinh thần trách nhiệm, tuân thủ các nguyên tắc về đạo đức nghề nghiệp cũng như hình thành quan niệm về học tập suốt đời.
+
+##### 1.2.3. Về năng lực
+* **M6.** Có khả năng áp dụng các kiến thức và kỹ năng đã được trang bị để hình thành, thiết kế, triển khai và vận hành các hệ thống điện - điện tử, các hệ thống cung cấp và biến đổi điện năng, các hệ thống đo lường - điều khiển - tự động hóa; Có khả năng hội nhập, khởi nghiệp, sáng tạo hoặc cải tiến để tạo ra các sản phẩm điện và điện tử mới.
+
+##### 1.2.4. Cơ hội nghề nghiệp:
+Chương trình đào tạo Kỹ sư Công nghệ điện - điện tử trang bị cho người tốt nghiệp các năng lực để đảm nhận được nhiều vị trí việc làm trong thực tiễn nghề nghiệp liên quan đến Công nghệ kỹ thuật điện, điện tử từ hầu hết các lĩnh vực khác nhau của nền kinh tế và an ninh, quốc phòng như:
+* Kỹ sư thiết kế, phát triển sản phẩm
+* Kỹ sư kiểm định chất lượng sản phẩm
+* Kỹ sư tư vấn thiết kế, giám sát công trình
+* Kỹ sư vận hành, bảo dưỡng
+* Kỹ sư quản lý dự án
+* Giảng viên, nghiên cứu viên trong các cơ sở giáo dục và nghiên cứu.
+
+---
+
+### II. CHUẨN ĐẦU RA
+
+Kỹ sư tốt nghiệp chương trình đào tạo ngành Công nghệ kỹ thuật điện, điện tử của Trường Đại học Mỏ - Địa chất có khả năng:
+
+#### 1. Có kiến thức và lập luận về công nghệ kỹ thuật điện, điện tử
+* 1.1. Áp dụng kiến thức về toán học, khoa học tự nhiên và khoa học xã hội để giải quyết những vấn đề kỹ thuật thường gặp trong công nghệ kỹ thuật điện, điện tử **(C01)**;
+* 1.2. Xây dựng nền tảng kiến thức công nghệ cốt lõi về kỹ thuật điện, kỹ thuật điện tử, hệ thống cung cấp điện, hệ thống đo lường - điều khiển và tự động hóa **(C02)**;
+* 1.3. Kết hợp các kiến thức chuyên ngành để giải quyết các vấn đề liên quan đến thiết bị điện, thiết bị điện tử, hệ thống thiết bị điện - điện tử thông minh, hệ thống nguồn cung cấp và biến đổi điện năng hiệu suất cao, hệ thống năng lượng tái tạo, hệ thống truyền động điện tự động **(C03)**.
+
+#### 2. Có kỹ năng giao tiếp và làm việc theo nhóm
+* 2.1. Tổ chức, lãnh đạo, làm việc độc lập hoặc theo nhóm trong điều kiện làm việc thay đổi **(C04)**;
+* 2.2. Giao tiếp, ứng xử hiệu quả bằng nhiều phương pháp để thực hiện các nhiệm vụ phức tạp **(C05)**;
+* 2.3. Sử dụng hiệu quả tiếng Anh trong giao tiếp, đạt chuẩn quốc gia về năng lực ngoại ngữ **(C06)**.
+
+#### 3. Có kỹ năng và phẩm chất cá nhân trong hoạt động nghề nghiệp
+* 3.1. Phân tích, lập luận và phản biện một cách có hệ thống để giải quyết các vấn đề trong công nghệ kỹ thuật điện, điện tử **(C07)**;
+* 3.2. Kiểm tra, thử nghiệm và khám phá các bộ phận cấu thành cũng như cả hệ thống thiết bị điện, điện tử; lập báo cáo kết quả thử nghiệm, đưa ra nhận xét để cải thiện kết quả **(C08)**;
+* 3.3. Nhận thức được xu thế xã hội về nhu cầu học suốt đời; có kỹ năng để duy trì và cải thiện các kỹ năng mềm **(C09)**;
+* 3.4. Chịu trách nhiệm cá nhân, trách nhiệm với nhóm trong việc hướng dẫn, truyền bá, phổ biến kiến thức về điện - điện tử, giám sát người khác thực hiện nhiệm vụ, tôn trọng đa dạng văn hóa **(C10)**.
+
+#### 4. Hình thành ý tưởng, thiết kế, triển khai và vận hành hệ thống
+* 4.1. Nhận thức rõ bối cảnh chính trị, kinh tế, và xã hội toàn cầu có ảnh hưởng trực tiếp đến khoa học công nghệ nói chung và lĩnh vực điện - điện tử nói riêng **(C11)**.
+* 4.2. Hình thành ý tưởng, thiết lập các yêu cầu, xác định chức năng và các yếu tố cần thiết của một thiết bị cũng như một hệ thống thiết bị điện - điện tử trong môi trường ứng dụng cụ thể **(C12)**.
+* 4.3. Thiết kế các thành phần của thiết bị, hệ thống thiết bị điện - điện tử theo những tiêu chuẩn kỹ thuật cụ thể **(C13)**.
+* 4.4. Triển khai chế tạo, tích hợp, thử nghiệm và hoàn thiện phần cứng, phần mềm cho các phần tử và toàn bộ hệ thống thiết bị điện - điện tử theo thiết kế **(C14)**.
+* 4.5. Vận hành và quản lý hoạt động của hệ thống điện và điện tử sau khi lắp đặt **(C15)**.
+
+#### 5. Có phẩm chất chính trị, ý thức phục vụ nhân dân, có sức khoẻ, đáp ứng yêu cầu xây dựng và bảo vệ Tổ quốc
+* 5.1. Vận dụng các kiến thức cơ bản về pháp luật, lý luận chính trị, đường lối cách mạng của Đảng Cộng sản Việt Nam, tư tưởng Hồ Chí Minh vào cuộc sống **(C16)**;
+* 5.2. Vận dụng các kiến thức cơ bản về thể dục - thể thao, quốc phòng - an ninh trong nâng cao sức khỏe và bảo vệ tổ quốc **(C17)**.
+
+---
+
+**Bảng 1. Ma trận tích hợp mục tiêu và chuẩn đầu ra của chương trình**
+
+| Mục tiêu | Kiến thức | Kỹ năng | Năng lực | Phẩm chất |
+| :--- | :---: | :---: | :---: | :---: |
+
+| | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| | **1.1** | **1.2** | **1.3** | **2.1** | **2.2** | **2.3** | **3.1** | **3.2** | **3.3** | **3.4** | **4.1** | **4.2** | **4.3** | **4.4** | **4.5** | **5.1** | **5.2** |
+| **M1** | x | x | x | | | | | | | | | | | | | | |
+| **M2** | | | | | | | | | | | | | | | | x | x |
+| **M3** | | | | | | | x | x | x | | | | | | | | |
+| **M4** | | | | x | x | x | | | | | | | | | | | |
+| **M5** | | | | | | | | | | x | x | | | | | | |
+| **M6** | | | | | | | | | | | | x | x | x | x | | |
+
+Chuẩn đầu ra đóng vai trò quan trọng cho việc phát triển và đánh giá chương trình đào tạo. Các chỉ báo đánh giá của từng chuẩn đầu ra được dùng làm tham chiếu để đánh giá chuẩn đầu ra của chương trình.
+
+---
+
+### III. THỜI GIAN ĐÀO TẠO
+
+#### 3.1. Chương trình đại học
++ Thời gian đào tạo theo thiết kế: 4,5 năm.
++ Khối lượng kiến thức toàn khoá: **160 tín chỉ (TC)**
+
+#### 3.2. Chương trình liên thông từ Cao đẳng
+Áp dụng cho người học đã tốt nghiệp cao đẳng ngành Công nghệ kỹ thuật điện, điện tử (3 năm) hoặc các ngành gần. Thời gian đào tạo và khối lượng kiến thức phụ thuộc định hướng sinh viên lựa chọn ở chương trình Cao đẳng:
++ Thời gian đào tạo theo thiết kế: 1 năm.
++ Khối lượng kiến thức toàn khoá: **40 tín chỉ (TC)**
+
+---
+
+### IV. ĐỐI TƯỢNG TUYỂN SINH
+
+4.1. Học sinh tốt nghiệp phổ thông trung học và trúng tuyển vào đại học đăng ký theo nhóm ngành phù hợp của Trường Đại học Mỏ- Địa chất sẽ theo học chương trình 4.5 năm.
+4.2. Người tốt nghiệp Cao đẳng, Cao đẳng nghề ngành Công nghệ kỹ thuật điện, điện tử, Công nghệ kỹ thuật cơ điện tử, Công nghệ kỹ thuật điều khiển và tự động hóa trúng tuyển vào học chương trình liên thông 1 năm.
+4.3. Người tốt nghiệp đại học các ngành khác của Trường đại học Mỏ - Địa chất hoặc của các trường đại học khác có thể học chương trình thứ hai theo quy chế chung của Bộ Giáo dục và Đào tạo và theo những quy định cụ thể của Trường Đại học Mỏ - Địa chất.
+
+---
+
+### V. QUY TRÌNH ĐÀO TẠO, ĐIỀU KIỆN TỐT NGHIỆP
+
+Quy trình đào tạo và điều kiện tốt nghiệp áp dụng Quy chế đào tạo đại học chính quy theo học chế tín chỉ của Trường Đại học Mỏ - Địa chất.
+
+---
+
+### VI. CÁC CHƯƠNG TRÌNH CHUẨN THAM KHẢO
+
+Chương trình đào tạo được tham khảo trên khung chương trình đào tạo ngành Công nghệ kỹ thuật điện, điện tử đã được kiểm định chất lượng giáo dục của:
+
+[1]. Trường Đại học Sư phạm Kỹ thuật Thành phố Hồ Chí Minh: “Chương trình đào tạo ngành Công nghệ kỹ thuật điện, điện tử”;
+
+[2]. Trường Đại học Công nghiệp Thành phố Hồ Chí Minh: “Chương trình đào tạo ngành Công nghệ kỹ thuật điện, điện tử”;
+
+[3]. Trường Đại học Kinh tế - Kỹ thuật Công nghiệp: “Chương trình đào tạo ngành Công nghệ kỹ thuật điện, điện tử”;
+
+[4]. Đại học Greenwich, Anh (University of Greenwich): “Chương trình đào tạo ngành Công nghệ kỹ thuật điện, điện tử”;
+*https://www.gre.ac.uk/undergraduate-courses/engsci/electrical-electronic-engineering-technology#study*
+
+[5]. Đại học Akron, Mỹ (The University of Akron): “Chương trình đào tạo ngành Công nghệ kỹ thuật điện, điện tử”;
+*https://bulletin.uakron.edu/undergraduate/colleges-programs/engineering-polymer-science/engineering-science-technology/electronic-engineering-technology-bs/#requirementstext;*
+
+[6]. Đại học Wayne State University, Mỹ (Wayne State University): “Chương trình đào tạo ngành Công nghệ kỹ thuật điện, điện tử”;
+*https://bulletins.wayne.edu/undergraduate/college-engineering/engineering-technology-division/electrical-electronic-engineering-technology-bseet/#requirementstext.*
+
+---
+
+| TRƯỞNG KHOA | HIỆU TRƯỞNG |
+| :---: | :---: |
+| *(Đã ký)* | *(Đã ký)* |
+| **PGS. TS. Khổng Cao Phong** | **GS.TS. Trần Thanh Hải** |

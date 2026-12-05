@@ -1,0 +1,151 @@
+BỘ GIÁO DỤC VÀ ĐÀO TẠO
+TRƯỜNG ĐẠI HỌC MỎ - ĐỊA CHẤT
+
+CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+Độc lập – Tự do – Hạnh phúc
+
+**CHUẨN ĐẦU RA CHƯƠNG TRÌNH ĐÀO TẠO**
+*(Kèm theo Quyết định số        /QĐ-MĐC ngày       tháng      năm*
+*của Hiệu trưởng trường Đại học Mỏ - Địa chất)*
+
+Tên chương trình: Chương trình Kỹ sư Quản lý và phân tích dữ liệu khoa học trái đất
+Trình độ đào tạo: Đại học
+Ngành đào tạo: Quản lý và phân tích dữ liệu khoa học trái đất
+Mã ngành: 7440229
+Bằng tốt nghiệp: Kỹ sư
+
+### I. Mục tiêu
+Chương trình Kỹ sư Quản lý dữ liệu khoa học trái đất trang bị cho người tốt nghiệp có khả năng xây dựng, quản lý và khai thác các dữ liệu liên quan đến các lĩnh vực khoa học trái đất.
+A. Kiến thức cơ sở chuyên môn vững chắc để thích ứng tốt với sự thay đổi nhanh chóng của nhu cầu thực tiễn.
+- Có kiến thức và năng lực khái quát về quy trình và công nghệ khảo sát, đo đạc và thu thập tài liệu địa chất và địa vật lý trong các lĩnh vực:
+  > Tìm kiếm, thăm dò và khai thác: dầu khí, khoáng sản và các nguồn năng lượng khác
+  > Nghiên cứu biển và hải đảo
+  > Điều tra đánh giá tai biến địa chất, môi trường và thích ứng biến đổi khí hậu.
+  > Phục vụ quản lý, qui hoạch các vùng kinh tế và hạ tầng kỹ thuật.
+- Có năng lực tốt về ứng dụng các phương pháp xây dựng cơ sở dữ liệu, phân tích và quản lý dữ liệu.
+- Có năng lực tốt về ứng dụng các phương pháp khai thác dữ liệu.
+B. Kỹ năng chuyên nghiệp và phẩm chất cá nhân cần thiết để thành công trong nghề nghiệp.
+C. Kỹ năng xã hội cần thiết để làm việc hiệu quả trong nhóm đa ngành và trong môi trường quốc tế.
+D. Kỹ năng C-D-I-O bao gồm:
+- Tư duy xây dựng ý tưởng ứng dụng các CNTT và KHDL để giải quyết các vấn đề thực tế liên quan đến địa chất và địa vật lý;
+- Thiết kế các chức năng, quy trình, hệ thống từ những ý tưởng ban đầu;
+- Xây dựng ứng dụng, thực thi quy trình, xây dựng hệ thống từ ý tưởng và thiết kế và vận hành các ứng dụng, quy trình hệ thống đã được xây dựng.
+- Tinh thần khởi nghiệp và sáng tạo.
+E. Phẩm chất chính trị, ý thức phục vụ nhân dân, có sức khoẻ, đáp ứng yêu cầu xây
+
+đựng và bảo vệ Tổ quốc.
+F. Người tốt nghiệp chương trình Kỹ sư Quản lý dữ liệu khoa học trái đất có thể đảm nhiệm công việc với vai trò là:
+- Kỹ sư thu thập, quản lý, phân tích và khai thác dữ liệu liên quan đến các lĩnh vực khoa học trái đất:
+  > Trong tìm kiếm, thăm dò và khai thác: dầu khí, khoáng sản và các nguồn năng lượng khác
+  > Trong quản lý và phát triển kinh tế biển và hải đảo
+  > Trong điều tra đánh giá tai biến địa chất, môi trường và thích ứng biến đổi khí hậu.
+  > Trong phục vụ quản lý, qui hoạch các vùng kinh tế và hạ tầng kỹ thuật.
+- Bổ sung một số kiến thức và kỹ năng để trở thành Kỹ sư công nghệ thông tin và phát triển phần mềm
+- Khởi nghiệp sáng tạo
+- Kỹ sư trong các cơ quan, các công ty trong và ngoài nước hoạt động trong các lĩnh vực liên quan đến dữ liệu trái đất.
+- Nhà nghiên cứu trong các cơ quan, viện nghiên cứu và các trường đại học.
+- Học tập tiếp tại các cơ sở trong và ngoài nước
+
+### II. Chuẩn đầu ra
+Sau khi tốt nghiệp, Kỹ sư Quản lý dữ liệu khoa học trái đất của Trường Mỏ- Địa chất phải có được:
+1. Kiến thức cơ sở chuyên môn vững chắc để thích ứng tốt với những công việc khác nhau về xây dựng, quản lý, phân tích và khai thác dữ liệu trong lĩnh vực của ngành khoa học trái đất:
+   1.1. Có kiến thức nền tảng về Công nghệ thông tin và Khoa học dữ liệu: kiến thức căn bản về CNTT, kiến thức về các hệ quản trị dữ liệu, các kiến thức về máy học, khai phá dữ liệu trong địa chất, địa vật lý
+   1.2. Khả năng áp dụng kiến thức của Quản lý dữ liệu khoa học trái đất phục vụ các quản lý và khai thác tài nguyên và môi trường: kiến thức nền tảng về thu thập, xử lý, và khai phá dữ liệu; kiến thức nền tảng về dữ liệu lớn; dữ liệu có cấu trúc và phi cấu trúc; kiến thức về trực quan hóa dữ liệu.
+   1.3. Khả năng áp dụng kiến thức Cơ sở toán: giải tích, đại số tuyến tính, xác suất thống kê, và các kiến thức cơ sở toán khác để phục vụ cho xử lý số liệu địa chất, địa vật lý
+   1.4. Nắm vững được cơ sở các kỹ thuật thu thập dữ liệu khoa học trái đất liên quan đến các lĩnh vực địa chất và địa vật lý
+2. Kỹ năng chuyên nghiệp và phẩm chất cá nhân cần thiết để thành công trong nghề nghiệp:
+   2.1. Lập luận phân tích và giải quyết các vấn đề kỹ thuật, có khả năng thử nghiệm,
+
+nghiên cứu và khám phá tri thức.
+   2.2. Tư duy hệ thống và tư duy phê bình.
+   2.3. Tính năng động, sáng tạo và nghiêm túc.
+   2.4. Đạo đức và trách nhiệm nghề nghiệp.
+   2.5. Hiểu biết các vấn đề đương đại và ý thức học suốt đời.
+3. Kỹ năng xã hội cần thiết để làm việc hiệu quả trong nhóm đa ngành và trong môi trường quốc tế:
+   3.1. Kỹ năng làm việc theo nhóm trong môi trường đa ngành.
+   3.2. Kỹ năng giao tiếp hiệu quả thông qua viết, thuyết trình, thảo luận, đàm phán, làm chủ tình huống, sử dụng hiệu quả các công cụ và phương tiện hiện đại.
+   3.3. Kỹ năng sử dụng tiếng Anh hiệu quả trong công việc, có trình độ giao tiếp bằng Tiếng Anh cơ bản; có khả năng đọc các tài liệu chuyên môn bằng tiếng Anh. Đạt chuẩn về ngoại ngữ và tin học theo yêu cầu của Trường và Bộ Giáo dục và Đào tạo.
+   3.4. Kỹ năng học và tiếp thu các công nghệ mới, thích ứng với sự thay đổi của thực tế sản xuất.
+4. Nhóm kỹ năng C-D-I-O: kỹ năng lên ý tưởng, đưa ra thiết kế từ ý tưởng, xây dựng ứng dụng/hệ thống/phương pháp dựa trên thiết kế, vận hành/sử dụng/bảo trì ứng dụng và hệ thống đã xây dựng
+   4.1. Có khả năng xác định nhu cầu của các tổ chức và doanh nghiệp với ngành quản lý dữ liệu khoa học trái đất.
+   4.2. Có khả năng hiểu được các quá trình thu thập dữ liệu địa chất và địa vật lý, hiểu và mô tả được mối quan hệ của các dữ liệu địa chất và địa vật lý từ đó đánh giá các phương pháp tiềm năng để phân tích và xử lý.
+   4.3. Có khả năng ứng dụng các công cụ của KHDL để xử lý và phân tích trên nhiều định dạng dữ liệu địa chất và địa vật lý.
+   4.4. Có khả năng thiết kế và xây dựng, và quản lý cơ sở dữ liệu cho các lĩnh vực địa chất và địa vật lý.
+   4.5. Có khả năng tối ưu hóa các cơ sở dữ liệu địa chất và địa vật lý phục vụ quá trình quản lý và khai thác dữ liệu.
+5. Phẩm chất chính trị, ý thức phục vụ nhân dân, có sức khoẻ, đáp ứng yêu cầu xây dựng và bảo vệ Tổ quốc:
+   5.1. Có trình độ lý luận chính trị theo chương trình quy định chung của Bộ Giáo dục và Đào tạo.
+   5.2. Có chứng chỉ Giáo dục quốc phòng - an ninh, và hoàn thành các học phần về Giáo dục thể chất theo quy định chung của Bộ Giáo dục và Đào tạo.
+6. Chuẩn đầu ra theo CDIO và cấp độ đạt được:
+   - Nắm được kiến thức cơ sở các kỹ thuật thu thập dữ liệu khoa học trái đất liên quan đến các lĩnh vực địa chất và địa vật lý
+
+- Khả năng áp dụng kiến thức cơ sở toán: giải tích, đại số tuyến tính, xác suất thống kê, và các kiến thức cơ sở toán khác để phục vụ cho xử lý số liệu địa chất, địa vật lý
+- Có các kiến thức cơ bản về CNTT và KHDL
+- Có khả năng ứng dụng các công cụ của KHDL để xử lý và phân tích trên nhiều định dạng dữ liệu địa chất và địa vật lý
+- Có khả năng xây dựng và quản lý các hệ quản trị CSDL cho các lĩnh vực địa chất và địa vật lý
+- Có khả năng tối ưu hóa các cơ sở dữ liệu địa chất và địa vật lý phục vụ quá trình quản lý và khai thác dữ liệu.
+- Có khả năng xác định nhu cầu của các tổ chức và doanh nghiệp với ngành quản lý dữ liệu vực địa chất và địa vật lý
+- Có khả năng hiểu được các quá trình thu thập dữ liệu địa chất và địa vật lý, hiểu và mô tả được mối quan hệ của các dữ liệu địa chất và địa vật lý từ đó đánh giá các phương pháp tiềm năng để phân tích và xử lý
+- Có kỹ năng giao tiếp tốt (trình bày văn bản và khả năng thuyết trình)
+- Có kỹ năng làm việc nhóm trong môi trường đa lĩnh vực
+- Có thể đọc, hiểu được các tài liệu tiếng Anh về các chủ đề liên quan tới công việc chuyên môn
+- Có khả năng tự học, tự cập nhật kiến thức mới
+
+*Bảng 1. Ma trận tích hợp mục tiêu và chuẩn đầu ra của chương trình*
+
+| Mục tiêu | Kiến thức | Kỹ năng | C-D-I-O | Phẩm chất |
+|---|---|---|---|---|
+| 1.1 | 1.2 | 1.3 | 1.4 | 2.1 | 2.2 | 2.3 | 2.4 | 2.5 | 3.1 | 3.2 | 3.3 | 3.4 | 4.1 | 4.2 | 4.3 | 4.4 | 4.5 | 5.1 | 5.2 |
+| A | √ | √ | √ | √ | - | √ | √ | √ | √ | √ | - | √ | √ | √ | √ | √ | √ | √ | - | - |
+| B | - | - | - | - | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ | - | - |
+| C | - | - | - | - | - | - | - | - | √ | √ | √ | √ | √ | √ | √ | √ | √ | - | - |
+| D | √ | √ | √ | √ | √ | - | √ | - | - | - | √ | √ | √ | √ | √ | √ | √ | - | - |
+| E | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | √ | √ |
+| F | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ | √ |
+
+Chuẩn đầu ra đóng vai trò quan trọng cho việc phát triển và đánh giá chương trình đào tạo. Các chỉ báo đánh giá của từng chuẩn đầu ra được dùng làm tham chiếu để đánh giá chuẩn đầu ra của chương trình (xem Bảng 2).
+
+### III. Thời gian đào tạo và khối lượng kiến thức
+- Thời gian đào tạo theo thiết kế: 4.5 năm.
+- Khối lượng kiến thức toàn khoá: 159 tín chỉ (TC)
+
+### IV. Đối tượng tuyển sinh
+4.1 Học sinh tốt nghiệp phổ thông trung học và trúng tuyển vào đại học đăng ký theo nhóm ngành phù hợp của Trường Đại học Mỏ - Địa chất sẽ theo học chương trình 4.5 năm.
+4.2 Người tốt nghiệp Cao đẳng, Cao đẳng nghề ngành kỹ thuật, khoa học dữ liệu, toán học, vật lý, công nghệ thông tin, hoặc các ngành gần
+4.3 Người tốt nghiệp đại học các ngành khác của Trường Đại học Mỏ- Địa chất hoặc của các trường đại học khác có thể học chương trình thứ hai theo quy chế chung của Bộ Giáo dục và Đào tạo và theo những quy định cụ thể của Trường Đại học Mỏ - Địa chất.
+
+### V. Quy trình đào tạo, điều kiện tốt nghiệp
+Quy trình đào tạo và điều kiện tốt nghiệp áp dụng Quy chế đào tạo đại học chính quy theo học chế tín chỉ của Trường Đại học Mỏ - Địa chất.
+
+### VI. Các chương trình chuẩn tham khảo
+Chương trình đào tạo được tham khảo trên khung chương trình đào tạo ngành Quản lý dữ liệu khoa học trái đất
+
+| Chương trình | Toán / Khoa học | Cơ sở ngành / Chuyên ngành | Kỹ năng | Tổng |
+|---|---|---|---|---|
+| Số TC | Tỉ lệ | Số TC | Tỉ lệ | Số TC | Tỉ lệ | (4,5 năm) |
+| HUMG | 32 | 32/13 | 55 | 55/53 | 6 | 6 | 159 |
+| Địa tin học HUMG | 32 | 32/13 | 52 | 52/40 | 6 | 6 | 143 |
+| Công nghệ số địa chất (Digital Geosciences) - Royal holloway University of London (3 năm) | 6 | 6/0 | 60 | 60/22 | 0 | 0 | 88 |
+| "Địa tin học (Geomatics) - University of Waterloo (4 năm) | 6 | 6/0 | 45 | 45/29 | 0 | 0 | 80 |
+| "Công nghệ thông tin địa lý (GEOGRAPHIC INFORMATION SYSTEMS TECHNOLOGY) - University of Arizona (Đào tạo online) | 0 | 0/0 | 60 | 60/60 | 0 | 0 | 120 |
+
+**Chú giải:**
+Toán: là các học phần toán
+Khoa học: Các học phần lý hóa và thí nghiệm
+Cơ sở ngành là các môn cơ sở chuyên ngành
+Chuyên ngành: Các môn đi sâu hướng chuyên ngành và thực tập tốt nghiệp, đồ án tốt nghiệp
+Kỹ năng là các môn phụ trợ các kỹ năng như: Triết, tư tưởng HCM, Tin học, Tiếng Anh..vv
+
+Chương trình đào tạo được tham khảo trên khung chương trình đào tạo ngành Kỹ thuật địa vật lý của:
+[1]. Bộ giáo dục và đào tạo "Chương trình khung".
+[2]. Trường Đại học ĐH Mỏ - Địa chất "Quản lý dữ liệu Khoa học Trái đất, 4.5 năm"
+[3]. Trường Đại học ĐH Mỏ - Địa chất "Địa tin học, 4.5 năm"
+[4]. Trường Đại học Công nghệ số địa chất (Digital Geosciences) - Royal holloway University of London (3 năm)
+[5]. "Địa tin học (Geomatics) - University of Waterloo (4 năm)
+[6]. "Công nghệ thông tin địa lý (GEOGRAPHIC INFORMATION SYSTEMS TECHNOLOGY) - University of Arizona (Đào tạo online)
+
+**TRƯỞNG KHOA**
+*(Ký)*
+**PGS.TS Lê Quang Duyến**
+
+**HIỆU TRƯỞNG**
+*(Ký)*
