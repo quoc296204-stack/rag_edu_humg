@@ -5,9 +5,6 @@ __pycache__/
 .venv/
 venv/
 chroma_db/
-data/processed/*
-data/chunks/*
-!data/processed/.gitkeep
-!data/chunks/.gitkeep
+data/
 .ipynb_checkpoints/
 .pytest_cache/
