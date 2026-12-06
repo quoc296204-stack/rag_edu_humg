@@ -14,21 +14,25 @@ rag-edu/
 ├── .env.example                  # File mẫu cấu hình biến môi trường
 ├── .gitignore                    # Bỏ qua .env, .venv/, chroma_db/
 ├── requirements.txt              # Danh sách thư viện Python cần thiết
-├── README.md                     # Tài liệu hướng dẫn sử dụng dự án
+├── README.md                     # Tài liệu hướng dẫn sử dụng & giới thiệu dự án
 ├── config.py                     # Cấu hình chung (chunk size, top-k, model...)
 │
+├── assets/                       # Tài nguyên tĩnh (ảnh chụp giao diện, logo cho README)
+│
 ├── data/
-│   ├── raw/                      # Dữ liệu gốc (pdf, txt, md, docx)
-│   │   ├── chuan_dau_ra/
-│   │   ├── bieu_mau/
-│   │   ├── chuong_trinh/
+│   ├── raw/                      # Dữ liệu gốc (pdf, docx, xlsx, txt, md)
+│   │   ├── chuan_dau_ra/         # Tài liệu chuẩn đầu ra các ngành -> Đưa vào RAG
+│   │   ├── chuong_trinh/         # Dữ liệu chương trình đào tạo (.xlsx) -> Đưa vào RAG
+│   │   ├── quy_che/              # Văn bản quy chế đào tạo, học bổng -> Đưa vào RAG
+│   │   ├── bieu_mau/             # File gốc biểu mẫu (không nhúng vector)
 │   │   └── drives_link/
-│   │       └── drive_links.csv   # Chứa tên file biểu mẫu và URL trên Google Drive
-│   ├── processed/                # Dữ liệu đã qua tiền xử lý
+│   │       └── drive_links.csv   # Chứa tên file biểu mẫu và URL Google Drive (xử lý ngoài RAG)
+│   ├── processed/                # Dữ liệu văn bản sạch sau loader + cleaner
+│   │   ├── manifest.json
 │   │   ├── chuan_dau_ra/
 │   │   ├── chuong_trinh/
 │   │   └── quy_che/
-│   └── chunks/                   # Dữ liệu sau khi chia nhỏ
+│   └── chunks/                   # Dữ liệu sau khi chia nhỏ và khử trùng lặp
 │       ├── chunks.jsonl
 │       └── split_stats.json
 │
@@ -38,34 +42,42 @@ rag-edu/
 │   ├── __init__.py
 │   ├── common/
 │   │   ├── __init__.py
-│   │   └── models.py             # Khởi tạo get_embeddings(), get_llm()
+│   │   └── models.py             # Khởi tạo get_embeddings(), get_llm() (Google Gemini)
 │   ├── ingestion/
 │   │   ├── __init__.py
-│   │   ├── loader.py             # Đọc tài liệu -> List[Document]
-│   │   ├── splitter.py           # Chia nhỏ văn bản (Chunking)
-│   │   └── indexer.py            # Tạo Embedding và lưu vào ChromaDB
+│   │   ├── loader.py             # Đọc PDF, DOCX (giữ bảng), Excel (tách từng ngành)
+│   │   ├── cleaner.py            # Chuẩn hóa Unicode NFC, nối dòng gãy, lọc nhiễu
+│   │   ├── splitter.py           # Chia chunk theo cấu trúc Điều/Chương/Tab + gắn tiền tố định danh
+│   │   ├── dedup.py              # Khử trùng lặp tuyệt đối (SHA-256) & gần đúng (Jaccard)
+│   │   └── indexer.py            # Tạo Embedding theo batch và lưu vào ChromaDB
 │   ├── retrieval/
 │   │   ├── __init__.py
-│   │   └── retriever.py          # Tìm kiếm tương đồng (Similarity Search, MMR, lọc metadata)
+│   │   ├── form_finder.py        # Tra cứu nhanh link biểu mẫu ngoài luồng RAG
+│   │   └── retriever.py          # Lọc Metadata -> Hybrid Search (Vector + BM25 RRF) -> Reranker
 │   └── generation/
 │       ├── __init__.py
-│       ├── prompts.py            # Định nghĩa RAG_PROMPT
-│       └── chain.py              # Kết nối Retriever + Prompt + LLM
+│       ├── prompts.py            # Định nghĩa CONDENSE_QUESTION_PROMPT & RAG_PROMPT
+│       └── chain.py              # Điều phối luồng: Form Router -> Contextualize -> Retrieve -> Generate
 │
 ├── app/
 │   ├── __init__.py
-│   └── streamlit_app.py          # Giao diện người dùng web với Streamlit
+│   └── streamlit_app.py          # Giao diện hỏi đáp học vụ, bộ lọc tài liệu & tra cứu biểu mẫu
 │
 ├── scripts/
 │   ├── __init__.py
-│   ├── build_index.py            # Chạy 1 lần để nạp dữ liệu từ data/raw -> chroma_db
+│   ├── build_index.py            # Chạy pipeline nạp dữ liệu từ data/raw -> chroma_db
 │   └── ask.py                    # Hỏi đáp trực tiếp qua terminal (dùng để test nhanh)
 │
 ├── tests/
-│   └── test_pipeline.py          # Kiểm thử luồng xử lý
-└── notebooks/
-    └── 01_explore.ipynb          # Thử nghiệm tham số chunk size, top-k, embedding
-
+│   └── test_pipeline.py          # Kiểm thử unit test toàn bộ luồng xử lý
+│
+└── notebooks/                    # Thu thập dữ liệu tự động & thử nghiệm tham số
+    ├── jsonfile_auto_workflow_n8n/
+    │   ├── Cao_du_lieu_chuan_dau_ra.json         # Workflow n8n cào dữ liệu chuẩn đầu ra
+    │   ├── cao_du_lieu_ve_cac_chuong_trinh.json  # Workflow n8n cào thông tin chương trình đào tạo
+    │   └── HUMG_RAG_auto_rename_drive_file.json  # Workflow n8n tự động đổi tên file trên Google Drive
+    ├── crawl_data.ipynb          # Notebook thu thập, trích xuất và làm sạch dữ liệu thô
+    └── README.md                 # Tài liệu hướng dẫn quy trình cào dữ liệu & cấu hình n8n
 ```
 
 ---
