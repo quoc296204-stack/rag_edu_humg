@@ -1,5 +1,5 @@
 
-```markdown
+
 # Hệ thống Hỏi đáp Giáo dục & Đào tạo (RAG-Edu)
 
 Hệ thống hỏi đáp tự động dựa trên kiến trúc **RAG (Retrieval-Augmented Generation)** hỗ trợ tra cứu thông tin về chuẩn đầu ra, chương trình đào tạo, quy chế và biểu mẫu học vụ sử dụng mô hình **Google Gemini** và cơ sở dữ liệu vector **ChromaDB**.
@@ -8,7 +8,7 @@ Hệ thống hỏi đáp tự động dựa trên kiến trúc **RAG (Retrieval-
 
 ## 1. Cấu trúc thư mục dự án
 
-```text
+```
 rag-edu/
 ├── .env                          # Biến môi trường thực tế (không đẩy lên Git)
 ├── .env.example                  # File mẫu cấu hình biến môi trường
