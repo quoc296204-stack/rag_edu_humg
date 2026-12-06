@@ -8,6 +8,8 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 import config
+from src.common.models import get_api_keys, get_wait_seconds_if_all_limited
+from src.common.quota_tracker import get_quota_status
 from src.generation.chain import stream_rag
 from src.ingestion.indexer import get_collection_stats
 from src.retrieval.form_finder import load_drive_links
@@ -114,6 +116,32 @@ def render_sources(sources: list[dict]):
                 st.divider()
 
 
+def render_quota_widget():
+    """Hiển thị mức sử dụng hạn mức API trong ngày cho người dùng trên thanh bên."""
+    try:
+        num_keys = len(get_api_keys())
+    except Exception:
+        num_keys = 1
+
+    q_status = get_quota_status(num_keys=num_keys)
+    wait_sec = get_wait_seconds_if_all_limited()
+
+    with st.expander("📊 Hạn mức sử dụng hôm nay", expanded=True):
+        llm_ratio = min(1.0, q_status["llm_used"] / max(1, q_status["llm_limit"]))
+        st.progress(
+            llm_ratio,
+            text=f"Lượt hỏi đáp AI: {q_status['llm_used']}/{q_status['llm_limit']} (Còn {q_status['llm_remaining']})",
+        )
+        st.caption(
+            f"Tra cứu ngữ nghĩa: {q_status['embedding_used']}/{q_status['embedding_limit']} "
+            f"• Tốc độ: {q_status['current_rpm']}/{q_status['rpm_limit']} lượt/phút"
+        )
+        if wait_sec > 0:
+            st.warning(f"Hệ thống đang quá tải nhẹ, vui lòng đợi ~{int(wait_sec)}s.")
+        elif q_status["llm_remaining"] == 0:
+            st.error("Đã hết lượt hỏi đáp AI miễn phí trong ngày (tự đặt lại vào ngày mai).")
+
+
 def main():
     init_state()
     stats = get_collection_stats()
@@ -177,6 +205,9 @@ def main():
                     label = item.get("display_name") or item["file_name"]
                     st.markdown(f"- [{label}]({item['url']})")
 
+        st.divider()
+        render_quota_widget()
+
     if not stats["exists"]:
         st.warning(
             "⚠️ Cơ sở dữ liệu vector chưa sẵn sàng. Vui lòng chạy `python scripts/build_index.py` trước khi sử dụng."
@@ -226,6 +257,7 @@ def main():
         st.session_state.messages.append(
             {"role": "assistant", "content": full_answer, "sources": sources}
         )
+        st.rerun()
 
 
 if __name__ == "__main__":
