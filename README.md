@@ -188,6 +188,10 @@ python scripts/ask.py
 * **Không cần chạy lại Bước 1 và Bước 2** trong những lần mở ứng dụng tiếp theo nếu dữ liệu gốc không thay đổi; hệ thống sẽ tự động đọc vector đã lưu trong `chroma_db/`.
 * Tuyệt đối không đẩy file `.env` chứa `GOOGLE_API_KEY` cá nhân lên GitHub.
 
-```
+## 6. Giao diện & Tính năng chính
 
-```
+![Giao diện hỏi đáp RAG-Edu-HUMG](assets/ui_chat.png)
+
+- **Hỏi đáp học vụ thông minh:** Tra cứu quy chế đào tạo, chuẩn đầu ra và thông tin tuyển sinh các ngành kèm trích dẫn nguồn tài liệu.
+- **Bộ lọc truy xuất theo danh mục & tệp:** Thu hẹp phạm vi tìm kiếm theo từng nhóm tài liệu hoặc văn bản cụ thể.
+- **Tra cứu nhanh biểu mẫu:** Tìm kiếm và mở trực tiếp link tải các biểu mẫu hành chính của nhà trường.
