@@ -1,15 +1,11 @@
-Dưới đây là nội dung hoàn chỉnh cho tệp `notebooks/README.md`, mô tả rõ cấu trúc thư mục, chức năng của từng workflow tự động hóa trên n8n cũng như hướng dẫn sử dụng notebook thử nghiệm trong dự án **RAG-Edu**.
 
-Bạn chỉ cần sao chép toàn bộ nội dung Markdown dưới đây và dán trực tiếp vào tệp `README.md`:
-
-```markdown
 # Notebooks & Tự động hóa Thu thập Dữ liệu (n8n Workflows)
 
 Thư mục này lưu trữ các kịch bản tự động hóa thu thập dữ liệu (data scraping/automation) bằng **n8n** và Jupyter Notebook phục vụ việc khám phá dữ liệu, thử nghiệm tham số cho hệ thống **RAG-Edu (HUMG)**.
 
 ## Cấu trúc thư mục
 
-```text
+```
 notebooks/
 ├── jsonfile_auto_workflow_n8n/
 │   ├── Cao_du_lieu_chuan_dau_ra.json          # Workflow cào toàn bộ tài liệu Chuẩn đầu ra (PDF)
@@ -54,6 +50,3 @@ Notebook dùng để kiểm tra và tinh chỉnh các thành phần trong pipeli
 * Kích hoạt môi trường ảo `.venv` của dự án và đảm bảo tệp `.env` ở thư mục gốc đã khai báo `GOOGLE_API_KEY`.
 * Luôn giữ tham số `save_processed=False` và `save_chunks=False` khi thử nghiệm trong notebook để tránh ghi đè dữ liệu đã lập chỉ mục.
 
-```
-
-```
