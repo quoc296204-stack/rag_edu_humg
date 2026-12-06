@@ -1,0 +1,218 @@
+{
+  "name": "Cao_Full_52_Nganh_HUMG_Chuan",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "c1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Bắt đầu",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://humg.edu.vn/hoc-tap/chuong-trinh-dao-tao",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "c1b2c3d4-0002-4000-8000-000000000002",
+      "name": "1. Tải trang danh mục ngành",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -240,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const html = $input.first().json.data || '';\n\n// 1. Giải mã toàn bộ payload Next.js (__next_f.push)\nconst regex = /self\\.__next_f\\.push\\(\\[1,\"([\\s\\S]*?)\"\\]\\)/g;\nlet fullPayload = html;\nlet match;\nwhile ((match = regex.exec(html)) !== null) {\n  try {\n    fullPayload += '\\n' + JSON.parse('\"' + match[1] + '\"');\n  } catch (e) {\n    fullPayload += '\\n' + match[1];\n  }\n}\n\nconst slugs = new Set();\n\n// Cách A: Bắt các link đầy đủ trong HTML (12 ngành trang 1)\nconst linkRegex = /\\/hoc-tap\\/chuong-trinh-dao-tao\\/([a-z0-9-]+)/gi;\nlet m;\nwhile ((m = linkRegex.exec(fullPayload)) !== null) {\n  if (m[1] && m[1] !== 'chuong-trinh-dao-tao') {\n    slugs.add(m[1]);\n  }\n}\n\n// Cách B: Quét trong JSON Next.js tìm các object chứa mã ngành (7 chữ số, vd: 7480201) và lấy trường id/slug\nfunction extractJsonArray(str, startBracketIdx) {\n  let bracketCount = 0;\n  let inString = false;\n  let escape = false;\n  for (let i = startBracketIdx; i < str.length; i++) {\n    const ch = str[i];\n    if (escape) { escape = false; continue; }\n    if (ch === '\\\\') { escape = true; continue; }\n    if (ch === '\"') { inString = !inString; continue; }\n    if (!inString) {\n      if (ch === '[') bracketCount++;\n      else if (ch === ']') {\n        bracketCount--;\n        if (bracketCount === 0) return str.slice(startBracketIdx, i + 1);\n      }\n    }\n  }\n  return null;\n}\n\n// Tìm vị trí mã ngành đã biết (7850202 - An toàn vệ sinh lao động) để lùi ra mảng chứa toàn bộ 52 ngành\nconst knownCodeIdx = fullPayload.indexOf('7850202');\nif (knownCodeIdx !== -1) {\n  // Lùi lại tìm dấu '[' mở đầu mảng danh sách ngành\n  let searchStart = knownCodeIdx;\n  while (searchStart > 0) {\n    const bracketPos = fullPayload.lastIndexOf('[', searchStart - 1);\n    if (bracketPos === -1) break;\n    const rawArr = extractJsonArray(fullPayload, bracketPos);\n    if (rawArr && rawArr.includes('7720203')) { // Chứa cả ngành thứ 12 trở đi\n      try {\n        const arr = JSON.parse(rawArr);\n        if (Array.isArray(arr) && arr.length > 12) {\n          for (const item of arr) {\n            const s = item.id || item.slug || item.href?.split('/').pop();\n            if (s && typeof s === 'string') slugs.add(s);\n          }\n          break;\n        }\n      } catch (e) {}\n    }\n    searchStart = bracketPos;\n  }\n}\n\n// Cách C (Dự phòng): Quét regex tìm cặp \"id\":\"<slug>\" đứng gần \"code\":\"7...\"\nconst objRegex = /\\{[^{}]*\"(?:id|slug)\":\"([a-z0-9-]+)\"[^{}]*\"code\":\"7\\d{6}\"[^{}]*\\}|\\{[^{}]*\"code\":\"7\\d{6}\"[^{}]*\"(?:id|slug)\":\"([a-z0-9-]+)\"[^{}]*\\}/gi;\nlet om;\nwhile ((om = objRegex.exec(fullPayload)) !== null) {\n  const s = om[1] || om[2];\n  if (s) slugs.add(s);\n}\n\nif (slugs.size === 0) {\n  throw new Error('Không tìm thấy link ngành nào!');\n}\n\nreturn Array.from(slugs).map(slug => ({\n  json: {\n    slug,\n    url: `https://humg.edu.vn/hoc-tap/chuong-trinh-dao-tao/${slug}`\n  }\n}));"
+      },
+      "id": "c1b2c3d4-0003-4000-8000-000000000003",
+      "name": "2. Lấy danh sách link toàn bộ 52+ ngành",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -20,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "c1b2c3d4-0004-4000-8000-000000000004",
+      "name": "3. Lặp từng ngành",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        200,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "c1b2c3d4-0005-4000-8000-000000000005",
+      "name": "4. Tải chi tiết từng ngành",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        220
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "amount": 0.5,
+        "unit": "seconds"
+      },
+      "id": "c1b2c3d4-0006-4000-8000-000000000006",
+      "name": "5. Nghỉ 0.5s chống chặn",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nfunction extractJsonObject(str, startBraceIdx) {\n  let braceCount = 0;\n  let inString = false;\n  let escape = false;\n  for (let i = startBraceIdx; i < str.length; i++) {\n    const ch = str[i];\n    if (escape) { escape = false; continue; }\n    if (ch === '\\\\') { escape = true; continue; }\n    if (ch === '\"') { inString = !inString; continue; }\n    if (!inString) {\n      if (ch === '{') braceCount++;\n      else if (ch === '}') {\n        braceCount--;\n        if (braceCount === 0) return str.slice(startBraceIdx, i + 1);\n      }\n    }\n  }\n  return null;\n}\n\nconst getSectionText = (sections, titleKeyword) => {\n  const sec = (sections || []).find(s => s.title && s.title.toLowerCase().includes(titleKeyword.toLowerCase()));\n  if (!sec || !sec.blocks) return '';\n  return sec.blocks.map(b => {\n    if (typeof b === 'string') return b;\n    return b.type === 'li' ? '• ' + (b.text || '') : (b.text || '');\n  }).join('\\n');\n};\n\nconst results = [];\n\nfor (const item of items) {\n  const html = item.json.data || '';\n  const url = item.json.url || '';\n  if (!html) continue;\n\n  const regex = /self\\.__next_f\\.push\\(\\[1,\"([\\s\\S]*?)\"\\]\\)/g;\n  let fullPayload = '';\n  let match;\n  while ((match = regex.exec(html)) !== null) {\n    try {\n      fullPayload += JSON.parse('\"' + match[1] + '\"');\n    } catch (e) {\n      fullPayload += match[1];\n    }\n  }\n\n  let pos = 0;\n  let foundProgram = null;\n  while ((pos = fullPayload.indexOf('\"sections\":[', pos)) !== -1) {\n    const openBrace = fullPayload.lastIndexOf('{', pos);\n    if (openBrace !== -1) {\n      const rawObj = extractJsonObject(fullPayload, openBrace);\n      if (rawObj) {\n        try {\n          const obj = JSON.parse(rawObj);\n          if (obj && (obj.name || obj.code) && Array.isArray(obj.sections)) {\n            foundProgram = obj;\n            break;\n          }\n        } catch (e) {}\n      }\n    }\n    pos += 12;\n  }\n\n  if (foundProgram) {\n    const p = foundProgram;\n    results.push({\n      json: {\n        'Mã ngành': p.code || '',\n        'Tên ngành': p.name || '',\n        'Bậc đào tạo': p.level || '',\n        'Loại chương trình': p.type || '',\n        'Thời gian đào tạo': p.duration || '',\n        'Chỉ tiêu 2026': p.quota || '',\n        'Phương thức xét tuyển': p.methods || '',\n        'Tổ hợp môn': Array.isArray(p.combos) ? p.combos.join(', ') : (p.combos || ''),\n        'Học phí': p.tuition?.perCredit || p.tuition || '',\n        'Mô tả ngắn': p.desc || '',\n        'Tab 1 - Giới thiệu': getSectionText(p.sections, 'Giới thiệu'),\n        'Tab 2 - Cơ hội việc làm': getSectionText(p.sections, 'Cơ hội việc làm'),\n        'Tab 3 - Điều kiện học tập': getSectionText(p.sections, 'Điều kiện học tập'),\n        'Tab 4 - Thời gian, học phí': getSectionText(p.sections, 'Thời gian, học phí'),\n        'Tab 5 - Học bổng, thu nhập': getSectionText(p.sections, 'Học bổng, thu nhập'),\n        'Link chi tiết': url || (p.id ? `https://humg.edu.vn/hoc-tap/chuong-trinh-dao-tao/${p.id}` : '')\n      }\n    });\n  }\n}\n\nreturn results;"
+      },
+      "id": "c1b2c3d4-0007-4000-8000-000000000007",
+      "name": "6. Bóc tách dữ liệu & 5 Tab",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "options": {
+          "fileName": "Tat_ca_nganh_HUMG_Full.xlsx",
+          "sheetName": "Nganh_Dao_Tao"
+        }
+      },
+      "id": "c1b2c3d4-0008-4000-8000-000000000008",
+      "name": "7. Xuất file Excel (.xlsx)",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        680,
+        20
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Bắt đầu": {
+      "main": [
+        [
+          {
+            "node": "1. Tải trang danh mục ngành",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1. Tải trang danh mục ngành": {
+      "main": [
+        [
+          {
+            "node": "2. Lấy danh sách link toàn bộ 52+ ngành",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2. Lấy danh sách link toàn bộ 52+ ngành": {
+      "main": [
+        [
+          {
+            "node": "3. Lặp từng ngành",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3. Lặp từng ngành": {
+      "main": [
+        [
+          {
+            "node": "6. Bóc tách dữ liệu & 5 Tab",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "4. Tải chi tiết từng ngành",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4. Tải chi tiết từng ngành": {
+      "main": [
+        [
+          {
+            "node": "5. Nghỉ 0.5s chống chặn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5. Nghỉ 0.5s chống chặn": {
+      "main": [
+        [
+          {
+            "node": "3. Lặp từng ngành",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "6. Bóc tách dữ liệu & 5 Tab": {
+      "main": [
+        [
+          {
+            "node": "7. Xuất file Excel (.xlsx)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

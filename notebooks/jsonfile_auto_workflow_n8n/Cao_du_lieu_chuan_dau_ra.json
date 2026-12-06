@@ -1,0 +1,352 @@
+{
+  "name": "My workflow 5",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "9404e5b4-f2c1-43c9-9266-83c8f4faf1b1",
+      "name": "Bắt đầu",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -448,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://humg.edu.vn/hoc-tap/chuan-dau-ra",
+        "options": {}
+      },
+      "id": "4d21f3fc-35c7-40b3-9e27-84006362dda5",
+      "name": "1. Tải trang danh sách",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -224,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const html = $input.first().json.data || '';\n\nconst regex = /self\\.__next_f\\.push\\(\\[1,\"([\\s\\S]*?)\"\\]\\)/g;\nlet fullPayload = '';\nlet match;\nwhile ((match = regex.exec(html)) !== null) {\n  try {\n    fullPayload += JSON.parse('\"' + match[1] + '\"');\n  } catch (e) {\n    fullPayload += match[1];\n  }\n}\n\nconst spIndex = fullPayload.indexOf('sharepoint.com');\nlet arrayStart = fullPayload.lastIndexOf('[', spIndex);\nlet itemsList = [];\n\nwhile (arrayStart !== -1) {\n  let bracketCount = 0;\n  let inString = false;\n  let escape = false;\n  let endIdx = -1;\n\n  for (let i = arrayStart; i < fullPayload.length; i++) {\n    const ch = fullPayload[i];\n    if (escape) { escape = false; continue; }\n    if (ch === '\\\\') { escape = true; continue; }\n    if (ch === '\"') { inString = !inString; continue; }\n    if (!inString) {\n      if (ch === '[') bracketCount++;\n      else if (ch === ']') {\n        bracketCount--;\n        if (bracketCount === 0) { endIdx = i; break; }\n      }\n    }\n  }\n\n  if (endIdx !== -1 && endIdx > spIndex) {\n    try {\n      const parsed = JSON.parse(fullPayload.slice(arrayStart, endIdx + 1));\n      if (Array.isArray(parsed) && parsed.length > 0 && typeof parsed[0] === 'object') {\n        itemsList = parsed;\n        break;\n      }\n    } catch (e) {}\n  }\n  arrayStart = fullPayload.lastIndexOf('[', arrayStart - 1);\n}\n\nreturn itemsList.map((item, idx) => {\n  const rawUrl = item.url || item.href || item.link || item.fileUrl || Object.values(item).find(v => typeof v === 'string' && v.includes('sharepoint.com')) || '';\n  const rawTitle = item.name || item.title || item.tenNganh || `Nganh_${idx + 1}`;\n\n  const titleParts = rawTitle.split('-');\n  const maNganh = titleParts.length > 1 ? titleParts[0].trim() : (item.code || `NGANH_${idx + 1}`);\n  const tenNganh = titleParts.length > 1 ? titleParts.slice(1).join('-').trim() : rawTitle;\n  const chuyenNganh = Array.isArray(item.orientations) ? item.orientations.join(', ') : (item.major || item.chuyenNganh || '');\n\n  let downloadUrl = rawUrl;\n  try {\n    const urlObj = new URL(rawUrl);\n    const fileId = urlObj.searchParams.get('id');\n    const pathMatch = rawUrl.match(/(\\/personal\\/[^\\/&]+)/);\n    if (fileId && pathMatch) {\n      downloadUrl = `${urlObj.origin}${pathMatch[1]}/_layouts/15/download.aspx?SourceUrl=${encodeURIComponent(fileId)}`;\n    }\n  } catch (e) {}\n\n  const safeFileName = `${maNganh}_${tenNganh}_CDR.pdf`\n    .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')\n    .replace(/đ/g, 'd').replace(/Đ/g, 'D')\n    .replace(/[^a-zA-Z0-9._-]/g, '_')\n    .replace(/_+/g, '_');\n\n  return {\n    json: {\n      ma_nganh: maNganh,\n      ten_nganh: tenNganh,\n      chuyen_nganh: chuyenNganh,\n      link_sharepoint: rawUrl,\n      link_tai_truc_tiep: downloadUrl,\n      ten_file_chuan: safeFileName\n    }\n  };\n});"
+      },
+      "id": "e7b2d0d7-9469-4f07-93de-4f6ea5832907",
+      "name": "2. Chuẩn hóa 101 link & tên file",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "c52c716b-fdbc-4473-a7f0-ff3c07fb4c35",
+      "name": "3. Chạy từng file một",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        208,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.link_tai_truc_tiep }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+            },
+            {
+              "name": "Referer",
+              "value": "https://humgedu-my.sharepoint.com/"
+            },
+            {
+              "name": "Cookie",
+              "value": "WordWacDataCenter=PSG4; WacDataCenter=PSG4; WordWacDataCenterSetTime=2026-08-04T07:58:16.522Z; WacDataCenterSetTime=2026-08-04T07:58:16.522Z; SPA_RT=eyJzcGFfcnQiOiIxLkFUMEFLOVpTeURJdzNFeVdxekRrTm8tcjEzYUk0UWgzWVg1SXVMWFBsUXdlV1l3QUFEMDlBQS5CUUFCQXdFQUFBQURBT3pfQlFEMF8wVjJiMU4wYzBGeWRHbG1ZV04wY3dJQUFBQUFBREk0dnZzZEdjUTA5OTFtRGZ3Q3dvWmVhRGZzZXR3TUJuOVRPMEVERDVtWmJ4djVUNXZRbEc4ZndrblpOcGg2RXBHcmFQbXdwUlotX0c0UTJXaFVJSjNmUGRDZ3VaWlJrRU9MY3ZaQ1NHZXJmU2xMVnNHaGw3SldGSjVGYnZyY0Z1RUJDRlBReE5DOERKNjdFMXU5YXBaYUx0cjBYUlZGUUJpRGRfempTOS1CS3JvSmdxYnZ5QmV1eS1MX08yTHRzbjZYaUJhc2tYNTF6ZUwyOGQtaHdTcGhsM3RzM2UzSjAyTlZwdTdtbnNGV0hna0pjaXB6endYT0VMYklRdEFpQU42RG8yMml4djNDY2VpUmNmaVQxaTZLVGZkaGJBWUprVUJXM0dSUzkxM0R2Uy1INUVzY25PZ1o5V0pqUC16aW5ubEhlTkxVcEVhMXR1eDVhdmNqRVN5aVVzOXJFVDJmcjJIcy1Sa3o4aDh4WGhTMlNyUDItMmRJQnZlWHdncmp2aDFFWGN6QWYxOXhiVTVDbGc4SlVDanhsZ3J5ZExIcXVQX0xGV2U2M3Q2TEF0VHRGWmJSVi0td2FKSlVfZU9vVXBpa0R3djZoUmxuQVBNYUhvS1ljbDVBRW1NY3M1b1puUkFPcW0tUFRSMDNtRVd3UVdVRUVwRl9KUjhBOG5Vd3dTVVJBcHpEWEs1YkpGNDI4ckhIa0ZmZTY2MWp5ejZOT0IxMFJvNldWZ2NxT08zUndOWU1oazEyb29VaFg4cTVsSU5CZENKbUZ6emNWRXl5NmF2SE9VR3UyZk9NLXFiRi1SempPanp6dVljUU9XdnkwQUg3ak5rNkFmUHB2eXR5SGN1WTFVYi0xdWJxTFpLbU5SUzI0U2JjUlVmeWVHQ1ViTWhQWGU0X1N5ZFpNWUpUVFlfM0lGam52M3RhNEh6X0RWZXM3UUktUHdqbi1pUE80NkFwMEVlXzd0eHMzLXZKMDF4ZXJNMjFsVjJhOEt4OGVPWUpyVnJoTmlLYnZMelFMQ0ZadnZXQjdpMjhwZzJLT1VvNHd3cHdMV0x0N1lma3NMRVNRMjRhSUM2dm5SMVY1YnVKcEh6U050SU5lcE4wSGlVMklucVVkZUs2RjdQZGRGWFhSTmMwTllNNXM1RnVJQUQ4QlcwUzIyY045bnBteDFPSTRCWklCSEd0YnhOT0txZ2hGd3pXOUxNbTN3bTAxcWxBaHBqMFNtWVJUQUU3ODlseEx4WDNXdVdRbFVmMmxpZnZES0FGQkhpLWhMSVRnU3lnalBqVmJZUkxwTFVWRDRNalpEelZ5aEF6QzJGX0pBYmNTZWM4d3NvVE5nYi1lUkM5dzdaWkVjOFlNXzh0a1ZZVGd4ZzlkUGlrTmhTMzMyM2YzOTgxRkdIMXZMNWFiTFRwUFU2MTJuczRyTHRabzd6WWh2RzNzZVItdGN4TmpEdXZIOU93RXhNeXVzdWx5VHE3eThpUVExZ0FHNTgwRnFKcnJlSGJrSVFQVHdNbF9tZ3RNVmI3UUozYldCT25Fd3p1QTUwY1BPLWxxclRzSjJwNnpZU3lfUEtlZHNUbE5VeFdTZnZFbUYzanpIWXF1MzlQUGhrZGdmZGcxcXcxSlhESW1IUDd6U09NM2c1MlRDT3hLaW5qNWE1WnpOQ2Y3d1VCVTlzeXk3ei1QaXJXR3JrWHZDeVlxY3NzVFlOOVdSTlJnSFplZnBuT3hDUXMwRFBTLXdaaExzY3hjYzRadTQ2LXlZUDJqY1l0TU5SLXdFMWotMTRrdlZKTUpWOUp1Rm1sNEg2U0syZmRNb1pNWEFLSjFBSC04VEhwZjNyRGVjYTN3SkU4X2M3Xy00NTgwM0xhYjRFUUdSNm9QQmxwNmtaOEtYblZxVklkdElkZHFiMnNKd2Fhd3V5X0twQVhkMzU1NWRzUkZvdG5NdnR0YzQ5R3BNNTdEZVNtVUQ3MUVYUERCY0YzX1NfbnpVRWVNQU95Rk9QMmtpd2hCMEwwT0hqLVY1bjF1UWFMb1ljbTZLWDRQQ0ZBeTZYUURXRXlaUVk3M2prIiwib2lkIjoiNWY0ZjMzNDYtODNmNi00OWFlLWE3ZTItNzJkOWNmNTRhN2NiIiwiY2xpZW50X2luZm8iOiJleUoxYVdRaU9pSTFaalJtTXpNME5pMDRNMlkyTFRRNVlXVXRZVGRsTWkwM01tUTVZMlkxTkdFM1kySWlMQ0oxZEdsa0lqb2lZemcxTW1RMk1tSXRNekF6TWkwMFkyUmpMVGsyWVdJdE16QmxORE0yT0daaFltUTNJbjAiLCJzcGFfcmVmcmVzaF90b2tlbl9leHAiOiIyMDI2LTExLTI5VDE1OjAwOjEzLjAxNzM3NThaIn0=; rtFa=J9krvO/72J2x1797t7Ef/0vDCtGOoegIeFglGRZ0ZPAmYzg1MmQ2MmItMzAzMi00Y2RjLTk2YWItMzBlNDM2OGZhYmQ3IzEzNDQwMDA2MDE0MDUzMTY4NiNmMzAzNTJhMi0xMDNmLTcwMDAtMjY3Ni0zZDI2MmEzNzQzYmMjMjIyMTA1MDQzOCU0MHN0dWRlbnQuaHVtZy5lZHUudm4jMTk3MzA4I29SN2Eza3BtNmN1blpmTnZnWllOOVBtRlNoNCNvUjdhM2twbTZjdW5aZk52Z1pZTjlQbUZTaDRqu2jzrnTifN83QA32QqKf2Wzhlh4Eq/GKC8GzXVUklTNhwRSK11BylfbHyCTtd6zdp3xoTArZbHu0foQFdA27g9SCkVOWSMzxse2bwAH23lre7xCrgx7g2PkKxeml+SLVzwMDYw4mCb+RSld3GhAD79jpTxZ7Do/bJ5liBq7lurQ9RAosF7jkA/PR5F/bvpTbdI+2udY3EgLebxhv+g6681I2iHHtosYqkxOaq1vrK3zGrwMGtOUks7hEOPECUM2aSQsr8y4VjIBx4T+Nz8VhpoUxGu4N7VZ+TTR8frZL98E8uRAs/avZpxWi9pSDhfP5Pg5W9ojCucjpEKGwIuIZ3QAAAA==; SIMI=eyJzdCI6MH0=; ScaleCompatibilityDeviceId=f262ff2d-24c1-48d8-8c0c-b617c133ae16; FeatureOverrides_experiments=[]; msal.cache.encryption=%7B%22id%22%3A%2201a20e19-7f13-79b0-87af-407359c7a420%22%2C%22key%22%3A%22m_6ONX-7DEMXpodI6trSXmlvrxgvJsugACLcjy5PLkI%22%7D; FedAuth=77u/PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz48U1A+VjE1LDBoLmZ8bWVtYmVyc2hpcHwxMDAzMjAwMjM3ZDBhYTBiQGxpdmUuY29tLDAjLmZ8bWVtYmVyc2hpcHwyMjIxMDUwNDM4QHN0dWRlbnQuaHVtZy5lZHUudm4sMTM0Mzk4MzU1MjIwMDAwMDAwLDEzMzY0Njc0MDQ0MDAwMDAwMCwxMzQ0MDUwMjI1ODk4OTM3ODcsNDIuMTE4LjU1LjY0LDMsYzg1MmQ2MmItMzAzMi00Y2RjLTk2YWItMzBlNDM2OGZhYmQ3LCwwMDZlZjY1YS01ZWQ3LTUzNjEtYjA3Yy1kOTA2OGE2Y2I2NjAsZjMwMzUyYTItNzA0NC03MDAwLTI2NzYtMzI2MWIwNjhiMjhmLDM4NDE1MmEyLWEwMTItNzAwMC0yNjc2LTNkZDg3ZDExYTljZCwsMCwxMzQ0MDA3Mzg1ODQ0MTUwMjYsMTM0NDAzMjk0NTg0NDE1MDI2LCwsZXlKNGJYTmZZMk1pT2lKYlhDSkRVREZjSWwwaUxDSjRiWE5mYzNOdElqb2lNU0lzSW5CeVpXWmxjbkpsWkY5MWMyVnlibUZ0WlNJNklqSXlNakV3TlRBME16aEFjM1IxWkdWdWRDNW9kVzFuTG1Wa2RTNTJiaUlzSW5WMGFTSTZJbXhDYjFwVmRYWnNjV3RQTmpCNldXMWlSbGt3UVVFaUxDSmhkWFJvWDNScGJXVWlPaUl4TXpRek9UZ3pOVFV5TWpBd01EQXdNREFpZlE9PSwyNjUwNDY3NzQzOTk5OTk5OTk5LDEzNDQwMDA2MDEzMDAwMDAwMCw1ZjRmMzM0Ni04M2Y2LTQ5YWUtYTdlMi03MmQ5Y2Y1NGE3Y2IsLCwsLCwxMTUyOTIxNTA0NjA2ODQ2OTc2LCwxOTczMDgsTzdvajVEdGpreGZ4ODdBTVdfaUhJS0YwaUcwLCwxOTczMDgsTzdvajVEdGpreGZ4ODdBTVdfaUhJS0YwaUcwLFNrTUQvbmgyenc3QWJtZXJ3VmFjbm9CNU4rTXZWejR3VytuYXdGeUFxa0hBdmhnT3B0MlNUY3JSYlFDQksrWGs4MEltVUlXZnByeFk4OUhMbjRnTlNtb0dFWHlzNzcwSnZzMXM2KzZ3emJPNERDdlZ1NmVyc1RDZ3NxSHZnMm92ZXlGMzJyMHkyelZaWUlQTHU4aVJlZzF6VGxZdmxuWmd4Q2drUTJJQlFuV2gxVStQdy91UHR4M3ZJcktxTDZzT0p1UW94a29haWR1VC9sM29oMGh4R3UzTFdmVGF2b21sLzJLSzQvcTJNM1ZDTk9QcS9QeU9FQU9ES3E1alp5SENPeVBIMWppTHFWdm41UVFRZGh0YjBXNDZEWUFMeHB5b0l6MlZKcC8wUGw5YmxqcElNempMVktrNjhjK0M0NFBLdzEvNHNJMTE1a01yN25wYmwxYnQzUT09PC9TUD4=; ai_session=oe3XDIFzHiSFgvSh/8sMyo|1795596860901|1795598162846"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "id": "fdaa7641-b757-45d5-9f96-d87083b6ebd5",
+      "name": "4. Tải file PDF chuẩn",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        432,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 1
+      },
+      "id": "7b1dd24e-1084-47ed-b701-2d804b54e537",
+      "name": "5. Nghỉ 1 giây chống chặn",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1104,
+        176
+      ],
+      "webhookId": "4ece5c76-995d-4c5f-ac43-81eea53898f1"
+    },
+    {
+      "parameters": {
+        "name": "={{ $('3. Chạy từng file một').item.json.ten_file_chuan }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "root",
+          "cachedResultName": "/ (Root folder)"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        656,
+        176
+      ],
+      "id": "a843c86a-7f3a-477c-90c1-6a19be9c9afb",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "mZrZnkMNHeh4BuhL",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1at7IMLbsW-Zoa2gp7RdZy-zNiOs6-pwphuyrttwju2A",
+          "mode": "list",
+          "cachedResultName": "Chuan_dau_ra_HUMG",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1at7IMLbsW-Zoa2gp7RdZy-zNiOs6-pwphuyrttwju2A/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Trang tính1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1at7IMLbsW-Zoa2gp7RdZy-zNiOs6-pwphuyrttwju2A/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Mã ngành": "={{ $('3. Chạy từng file một').item.json.ma_nganh }}",
+            "Tên ngành": "={{ $('3. Chạy từng file một').item.json.ten_nganh }}",
+            "Link SharePoint": "={{ $('3. Chạy từng file một').item.json.link_sharepoint }}",
+            "Chuyên ngành": "={{ $('3. Chạy từng file một').item.json.chuyen_nganh }}",
+            "Link Google Drive": "={{ $json.webViewLink }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Mã ngành",
+              "displayName": "Mã ngành",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Tên ngành",
+              "displayName": "Tên ngành",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Chuyên ngành",
+              "displayName": "Chuyên ngành",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Link SharePoint",
+              "displayName": "Link SharePoint",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Link Google Drive",
+              "displayName": "Link Google Drive",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Nội dung chuẩn đầu ra",
+              "displayName": "Nội dung chuẩn đầu ra",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        896,
+        176
+      ],
+      "id": "98b84426-5aa2-4bfc-94ad-ed1745d9310f",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "iYCw1rwVK5uyLpWJ",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Bắt đầu": {
+      "main": [
+        [
+          {
+            "node": "1. Tải trang danh sách",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1. Tải trang danh sách": {
+      "main": [
+        [
+          {
+            "node": "2. Chuẩn hóa 101 link & tên file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2. Chuẩn hóa 101 link & tên file": {
+      "main": [
+        [
+          {
+            "node": "3. Chạy từng file một",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3. Chạy từng file một": {
+      "main": [
+        [],
+        [
+          {
+            "node": "4. Tải file PDF chuẩn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4. Tải file PDF chuẩn": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5. Nghỉ 1 giây chống chặn": {
+      "main": [
+        [
+          {
+            "node": "3. Chạy từng file một",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "5. Nghỉ 1 giây chống chặn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "42490756-b362-47db-9c91-b9523cf62ecb",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6235724d75b02f3b9b553f256f45e1b809b1ed49095bdb640242a60ec1a3e90a"
+  },
+  "nodeGroups": [],
+  "id": "ux74gxGUAKHeguJc",
+  "tags": []
+}

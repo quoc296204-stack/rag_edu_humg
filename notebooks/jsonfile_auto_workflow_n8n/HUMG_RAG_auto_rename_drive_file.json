@@ -1,0 +1,280 @@
+{
+  "name": "HUMG RAG - Auto Rename Drive Files",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "9c6300d2-6440-49aa-b23e-71b4f76080cd",
+      "name": "When clicking 'Test workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        16
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-1",
+              "name": "folder_quy_che",
+              "value": "DIEN_ID_THU_MUC_01_QUY_CHE",
+              "type": "string"
+            },
+            {
+              "id": "cfg-2",
+              "name": "folder_ctdt",
+              "value": "DIEN_ID_THU_MUC_02_CTDT",
+              "type": "string"
+            },
+            {
+              "id": "cfg-3",
+              "name": "folder_cdr",
+              "value": "DIEN_ID_THU_MUC_03_CHUAN_DAU_RA",
+              "type": "string"
+            },
+            {
+              "id": "cfg-4",
+              "name": "folder_bieu_mau",
+              "value": "DIEN_ID_THU_MUC_04_BIEU_MAU",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c0fb6314-eb2e-4dd9-8135-f9a0aa88fcaa",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -336,
+        16
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $input.first().json;\nconst folders = [\n  { folder_id: cfg.folder_quy_che, group: 'quy_che' },\n  { folder_id: cfg.folder_ctdt, group: 'ctdt' },\n  { folder_id: cfg.folder_cdr, group: 'cdr' },\n  { folder_id: cfg.folder_bieu_mau, group: 'bieu_mau' }\n].filter(f => f.folder_id && !f.folder_id.startsWith('DIEN_ID'));\n\nreturn folders.map(f => ({ json: f }));"
+      },
+      "id": "e7b8f632-ef32-43ad-8b20-de7f5bd6923b",
+      "name": "Split Folders",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -112,
+        16
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://www.googleapis.com/drive/v3/files",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "='{{ $json.folder_id }}' in parents and trashed = false and mimeType != 'application/vnd.google-apps.folder'"
+            },
+            {
+              "name": "fields",
+              "value": "files(id,name,mimeType)"
+            },
+            {
+              "name": "pageSize",
+              "value": "1000"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5fde3fdd-a492-4d7b-a93a-2457dea49a52",
+      "name": "Drive: List Files",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        96,
+        16
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "mZrZnkMNHeh4BuhL",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "function removeVietnameseTones(str) {\n  return str\n    .normalize('NFD')\n    .replace(/[\\u0300-\\u036f]/g, '')\n    .replace(/đ/g, 'd')\n    .replace(/Đ/g, 'D');\n}\n\nfunction sanitizeBaseName(base) {\n  let clean = removeVietnameseTones(base)\n    .replace(/[^a-zA-Z0-9\\-_\\s]/g, ' ')\n    .trim()\n    .replace(/[\\s\\-]+/g, '_')\n    .replace(/_+/g, '_');\n  return clean;\n}\n\nconst results = [];\nconst folderItems = $('Split Folders').all();\nconst listResponses = $input.all();\n\nfor (let i = 0; i < listResponses.length; i++) {\n  const group = folderItems[i].json.group;\n  const files = listResponses[i].json.files || [];\n\n  for (const file of files) {\n    const oldName = file.name;\n    const lastDot = oldName.lastIndexOf('.');\n    const baseName = lastDot !== -1 ? oldName.slice(0, lastDot) : oldName;\n    const ext = lastDot !== -1 ? oldName.slice(lastDot).toLowerCase() : '';\n\n    let newName = oldName;\n    let status = 'ok';\n\n    if (group === 'cdr') {\n      // Tìm mã ngành 7 chữ số (vd: 7480201, 7340301)\n      const match = baseName.match(/\\b(\\d{7})\\b/) || baseName.match(/(\\d{7})/);\n      if (match) {\n        newName = `${match[1]}_CDR${ext || '.pdf'}`;\n      } else {\n        newName = `${sanitizeBaseName(baseName)}_CDR${ext}`;\n        status = 'missing_major_code';\n      }\n    } else {\n      newName = `${sanitizeBaseName(baseName)}${ext}`;\n    }\n\n    results.push({\n      json: {\n        file_id: file.id,\n        group,\n        old_name: oldName,\n        new_name: newName,\n        needs_rename: oldName !== newName,\n        status\n      }\n    });\n  }\n}\n\nreturn results;"
+      },
+      "id": "00fef2d2-5340-4162-ba73-43d2890859c0",
+      "name": "Compute New Name",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        320,
+        16
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "cond-1",
+              "leftValue": "={{ $json.needs_rename }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e1a5bec3-405a-4d44-b641-10302346ef59",
+      "name": "Needs Rename?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        544,
+        16
+      ]
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://www.googleapis.com/drive/v3/files/{{ $json.file_id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"name\": \"{{ $json.new_name }}\"\n}",
+        "options": {}
+      },
+      "id": "9cd0b514-79a9-4d53-9e07-b5fd783868e8",
+      "name": "Drive: Rename File",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        784,
+        -80
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "mZrZnkMNHeh4BuhL",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "3410b29d-e7ac-4fb3-ac6a-87bab8af3998",
+      "name": "Already Clean",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        784,
+        128
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking 'Test workflow'": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Split Folders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Folders": {
+      "main": [
+        [
+          {
+            "node": "Drive: List Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Drive: List Files": {
+      "main": [
+        [
+          {
+            "node": "Compute New Name",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute New Name": {
+      "main": [
+        [
+          {
+            "node": "Needs Rename?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs Rename?": {
+      "main": [
+        [
+          {
+            "node": "Drive: Rename File",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Already Clean",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f7a3bede-5725-4721-beb3-42785f5e3fcb",
+  "meta": {
+    "instanceId": "6235724d75b02f3b9b553f256f45e1b809b1ed49095bdb640242a60ec1a3e90a"
+  },
+  "nodeGroups": [],
+  "id": "q3bWXztIARF1JCJA",
+  "tags": []
+}
