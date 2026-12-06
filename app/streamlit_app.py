@@ -1,5 +1,7 @@
+from collections import deque
 import json
 import sys
+import time
 from pathlib import Path
 import streamlit as st
 
@@ -32,6 +34,9 @@ SAMPLE_QUESTIONS = [
     "Tín chỉ là gì và điều kiện chuẩn đầu ra ngoại ngữ để xét tốt nghiệp ra sao?",
     "Cho mình xin biểu mẫu đơn xin rút học phần hoặc bảo lưu.",
 ]
+
+SESSION_MAX_REQUESTS_PER_MIN = 12
+SESSION_COOLDOWN_SEC = 2.0
 
 
 @st.cache_data(show_spinner=False)
@@ -91,6 +96,34 @@ def init_state():
         ]
     if "pending_prompt" not in st.session_state:
         st.session_state.pending_prompt = None
+    if "req_timestamps" not in st.session_state:
+        st.session_state.req_timestamps = deque()
+
+
+def _check_session_rate_limit(
+    max_per_minute: int = SESSION_MAX_REQUESTS_PER_MIN,
+    cooldown_sec: float = SESSION_COOLDOWN_SEC,
+) -> str | None:
+    """Giới hạn tần suất gửi câu hỏi theo phiên để chống spam tốn quota Embedding/LLM."""
+    now = time.monotonic()
+    timestamps: deque[float] = st.session_state.req_timestamps
+
+    while timestamps and (now - timestamps[0]) > 60.0:
+        timestamps.popleft()
+
+    if timestamps and (now - timestamps[-1]) < cooldown_sec:
+        wait_s = max(1, int(round(cooldown_sec - (now - timestamps[-1]))))
+        return f"⏳ Bạn thao tác hơi nhanh, vui lòng đợi khoảng {wait_s} giây rồi gửi câu hỏi tiếp theo nhé!"
+
+    if len(timestamps) >= max_per_minute:
+        wait_s = max(1, int(round(60.0 - (now - timestamps[0]))))
+        return (
+            f"⏳ Bạn đã gửi tối đa **{max_per_minute} câu hỏi/phút**. "
+            f"Vui lòng đợi khoảng **{wait_s} giây** trước khi tiếp tục nhé!"
+        )
+
+    timestamps.append(now)
+    return None
 
 
 def render_sources(sources: list[dict]):
@@ -237,22 +270,28 @@ def main():
             st.markdown(prompt)
 
         with st.chat_message("assistant"):
-            try:
-                token_stream, sources, standalone_q = stream_rag(
-                    question=prompt,
-                    chat_history=history_before,
-                    category=selected_category,
-                    file_name=selected_file,
-                    top_k=config.TOP_K,
-                )
-                if standalone_q != prompt:
-                    st.caption(f"🔍 *Câu hỏi đầy đủ ngữ cảnh: {standalone_q}*")
-                full_answer = st.write_stream(token_stream)
-                render_sources(sources)
-            except Exception as exc:
-                full_answer = f"⚠️ Lỗi hệ thống khi xử lý câu hỏi: `{exc}`"
+            rate_limit_msg = _check_session_rate_limit()
+            if rate_limit_msg is not None:
+                full_answer = rate_limit_msg
                 sources = []
-                st.error(full_answer)
+                st.markdown(full_answer)
+            else:
+                try:
+                    token_stream, sources, standalone_q = stream_rag(
+                        question=prompt,
+                        chat_history=history_before,
+                        category=selected_category,
+                        file_name=selected_file,
+                        top_k=config.TOP_K,
+                    )
+                    if standalone_q != prompt:
+                        st.caption(f"🔍 *Câu hỏi đầy đủ ngữ cảnh: {standalone_q}*")
+                    full_answer = st.write_stream(token_stream)
+                    render_sources(sources)
+                except Exception as exc:
+                    full_answer = f"⚠️ Lỗi hệ thống khi xử lý câu hỏi: `{exc}`"
+                    sources = []
+                    st.error(full_answer)
 
         st.session_state.messages.append(
             {"role": "assistant", "content": full_answer, "sources": sources}
