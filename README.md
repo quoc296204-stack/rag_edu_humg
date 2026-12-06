@@ -12,7 +12,7 @@ Hệ thống hỏi đáp tự động dựa trên kiến trúc **RAG (Retrieval-
 rag-edu/
 ├── .env                          # Biến môi trường thực tế (không đẩy lên Git)
 ├── .env.example                  # File mẫu cấu hình biến môi trường
-├── .gitignore                    # Bỏ qua .env, .venv/, chroma_db/
+├── .gitignore                    # Bỏ qua .env, .venv/, chroma_db/, data/quota_usage.json
 ├── requirements.txt              # Danh sách thư viện Python cần thiết
 ├── README.md                     # Tài liệu hướng dẫn sử dụng & giới thiệu dự án
 ├── config.py                     # Cấu hình chung (chunk size, top-k, model...)
@@ -20,6 +20,7 @@ rag-edu/
 ├── assets/                       # Tài nguyên tĩnh (ảnh chụp giao diện, logo cho README)
 │
 ├── data/
+│   ├── quota_usage.json          # Bộ đếm lượt gọi API & RPM trong ngày (tự sinh, không đẩy Git)
 │   ├── raw/                      # Dữ liệu gốc (pdf, docx, xlsx, txt, md)
 │   │   ├── chuan_dau_ra/         # Tài liệu chuẩn đầu ra các ngành -> Đưa vào RAG
 │   │   ├── chuong_trinh/         # Dữ liệu chương trình đào tạo (.xlsx) -> Đưa vào RAG
@@ -42,7 +43,8 @@ rag-edu/
 │   ├── __init__.py
 │   ├── common/
 │   │   ├── __init__.py
-│   │   └── models.py             # Khởi tạo get_embeddings(), get_llm() (Google Gemini)
+│   │   ├── models.py             # Khởi tạo get_embeddings(), get_llm() & xoay vòng API Key
+│   │   └── quota_tracker.py      # Theo dõi lượt gọi API LLM/Embedding & RPM trong ngày
 │   ├── ingestion/
 │   │   ├── __init__.py
 │   │   ├── loader.py             # Đọc PDF, DOCX (giữ bảng), Excel (tách từng ngành)
@@ -61,12 +63,13 @@ rag-edu/
 │
 ├── app/
 │   ├── __init__.py
-│   └── streamlit_app.py          # Giao diện hỏi đáp học vụ, bộ lọc tài liệu & tra cứu biểu mẫu
+│   └── streamlit_app.py          # Giao diện hỏi đáp học vụ, bộ lọc tài liệu, biểu mẫu & quota
 │
 ├── scripts/
 │   ├── __init__.py
 │   ├── build_index.py            # Chạy pipeline nạp dữ liệu từ data/raw -> chroma_db
-│   └── ask.py                    # Hỏi đáp trực tiếp qua terminal (dùng để test nhanh)
+│   ├── ask.py                    # Hỏi đáp trực tiếp qua terminal (dùng để test nhanh)
+│   └── check_quota.py            # Kiểm tra thống kê quota Gemini API trên terminal
 │
 ├── tests/
 │   └── test_pipeline.py          # Kiểm thử unit test toàn bộ luồng xử lý
