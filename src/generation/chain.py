@@ -12,6 +12,7 @@ from src.common.models import (
     is_rate_limit_error,
     mark_key_rate_limited,
 )
+from src.common.quota_tracker import record_api_call
 from src.generation.prompts import CONDENSE_QUESTION_PROMPT, RAG_PROMPT
 from src.retrieval.form_finder import format_form_reply, has_form_intent, search_forms
 from src.retrieval.retriever import retrieve_documents
@@ -31,7 +32,9 @@ def _invoke_prompt_with_rotation(
         try:
             llm = get_llm(temperature=temperature, api_key=key)
             chain = prompt | llm | StrOutputParser()
-            return chain.invoke(payload)
+            result = chain.invoke(payload)
+            record_api_call("llm", count=1)
+            return result
         except Exception as exc:
             last_exc = exc
             if is_rate_limit_error(exc):
@@ -60,6 +63,8 @@ def _stream_prompt_with_rotation(
             llm = get_llm(temperature=temperature, api_key=key)
             chain = prompt | llm | StrOutputParser()
             for chunk in chain.stream(payload):
+                if not yielded_any:
+                    record_api_call("llm", count=1)
                 yielded_any = True
                 yield chunk
             return
