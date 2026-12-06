@@ -4,6 +4,7 @@ import time
 from langchain_google_genai import ChatGoogleGenerativeAI, GoogleGenerativeAIEmbeddings
 
 import config
+from src.common.quota_tracker import record_api_call, record_rate_limit_hit
 
 
 class _GeminiKeyRotator:
@@ -66,6 +67,20 @@ class _GeminiKeyRotator:
         return min(waits) if waits else 0.0
 
 
+class _TrackedGoogleEmbeddings(GoogleGenerativeAIEmbeddings):
+    """Bọc GoogleGenerativeAIEmbeddings để tự động ghi nhận số batch/query gọi API."""
+
+    def embed_documents(self, texts: list[str], **kwargs) -> list[list[float]]:
+        result = super().embed_documents(texts, **kwargs)
+        record_api_call("embedding", count=1)
+        return result
+
+    def embed_query(self, text: str, **kwargs) -> list[float]:
+        result = super().embed_query(text, **kwargs)
+        record_api_call("embedding", count=1)
+        return result
+
+
 _ROTATOR = _GeminiKeyRotator()
 
 
@@ -87,6 +102,7 @@ def get_next_api_key() -> str:
 def mark_key_rate_limited(api_key: str, cooldown_seconds: float = 65.0) -> None:
     """Đánh dấu một API key tạm nghỉ khi gặp lỗi 429."""
     _ROTATOR.mark_rate_limited(api_key, cooldown_seconds=cooldown_seconds)
+    record_rate_limit_hit()
 
 
 def get_wait_seconds_if_all_limited() -> float:
@@ -97,7 +113,7 @@ def get_wait_seconds_if_all_limited() -> float:
 def get_embeddings(api_key: str | None = None) -> GoogleGenerativeAIEmbeddings:
     """Khởi tạo mô hình Embedding của Google Gemini (tự xoay vòng key nếu không truyền api_key)."""
     resolved_key = api_key.strip() if (api_key and api_key.strip()) else get_next_api_key()
-    return GoogleGenerativeAIEmbeddings(
+    return _TrackedGoogleEmbeddings(
         model=config.GEMINI_EMBEDDING_MODEL,
         task_type="retrieval_document",
         google_api_key=resolved_key,
