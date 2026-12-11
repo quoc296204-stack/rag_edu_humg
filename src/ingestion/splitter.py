@@ -18,10 +18,10 @@ ACADEMIC_SEPARATORS = [
     "\nIII. ",
     "\nIV. ",
     "\nV. ",
+    "\n\n",
     "\n1. ",
     "\n2. ",
     "\n3. ",
-    "\n\n",
     "\n",
     ". ",
     "; ",
@@ -30,7 +30,7 @@ ACADEMIC_SEPARATORS = [
 ]
 
 SECTION_HEADER_RE = re.compile(
-    r"^(###\s+[^\n]+|\[Sheet:[^\]]+\]|Chương\s+[IVX\d]+[^\n]*|Điều\s+\d+[^\n]*|PHỤ LỤC[^\n]*|[IVX]+\.\s+[^\n]*)",
+    r"^(###\s+[^\n]+|\[Sheet:[^\]]+\]|\[Mục:[^\]]+\]|Chương\s+[IVX\d]+[^\n]*|Điều\s+\d+[^\n]*|PHỤ LỤC[^\n]*|[IVX]+\.\s+[^\n]*)",
     re.IGNORECASE | re.MULTILINE,
 )
 
@@ -39,7 +39,9 @@ def _detect_section_title(text: str, metadata: dict) -> str:
     ten_nganh = metadata.get("ten_nganh", "")
     ma_nganh = metadata.get("ma_nganh", "")
     match = SECTION_HEADER_RE.search(text)
-    sub_sec = match.group(1).replace("###", "").strip() if match else ""
+    sub_sec = ""
+    if match:
+        sub_sec = match.group(1).replace("###", "").replace("[Mục:", "").rstrip("]").strip()
 
     if ten_nganh:
         base = f"{ten_nganh} ({ma_nganh})" if ma_nganh else ten_nganh
@@ -68,31 +70,44 @@ def split_documents(
         keep_separator=True,
     )
 
-    raw_chunks = splitter.split_documents(documents)
     filtered_chunks: list[Document] = []
 
-    for c in raw_chunks:
-        content = c.page_content.strip()
-        if len(content) < config.MIN_CHUNK_LENGTH:
-            continue
+    for doc in documents:
+        doc_chunks = splitter.split_documents([doc])
+        last_heading = ""
 
-        ten_nganh = c.metadata.get("ten_nganh", "")
-        ma_nganh = c.metadata.get("ma_nganh", "")
-        loai_ct = c.metadata.get("loai_chuong_trinh", "")
-        sheet_name = c.metadata.get("sheet_name", "")
-        file_stem = c.metadata.get("file_stem", "")
+        for c in doc_chunks:
+            content = c.page_content.strip()
+            if len(content) < config.MIN_CHUNK_LENGTH:
+                continue
 
-        # Gắn ngữ cảnh định danh cố định vào đầu mọi chunk cắt ra từ Excel
-        if ten_nganh and not content.startswith("[Ngành:"):
-            header_tag = f"[Ngành: {ten_nganh} | Mã ngành: {ma_nganh} | {loai_ct}]"
-            content = f"{header_tag}\n{content}"
-            c = Document(page_content=content, metadata=dict(c.metadata))
-        elif sheet_name and not ten_nganh and not content.startswith("[Tệp:"):
-            prefix = f"[Tệp: {file_stem} | Sheet: {sheet_name}]"
-            content = f"{prefix}\n{content}"
-            c = Document(page_content=content, metadata=dict(c.metadata))
+            ten_nganh = c.metadata.get("ten_nganh", "")
+            ma_nganh = c.metadata.get("ma_nganh", "")
+            loai_ct = c.metadata.get("loai_chuong_trinh", "")
+            sheet_name = c.metadata.get("sheet_name", "")
+            file_stem = c.metadata.get("file_stem", "")
 
-        filtered_chunks.append(c)
+            headings_in_chunk = SECTION_HEADER_RE.findall(content)
+            starts_with_heading = bool(SECTION_HEADER_RE.match(content))
+
+            # Gắn ngữ cảnh định danh cố định vào đầu mỗi chunk cắt ra từ Excel hoặc văn bản dài
+            if ten_nganh and not content.startswith("[Ngành:"):
+                header_tag = f"[Ngành: {ten_nganh} | Mã ngành: {ma_nganh} | {loai_ct}]"
+                content = f"{header_tag}\n{content}"
+                c = Document(page_content=content, metadata=dict(c.metadata))
+            elif sheet_name and not ten_nganh and not content.startswith("[Tệp:"):
+                prefix = f"[Tệp: {file_stem} | Sheet: {sheet_name}]"
+                content = f"{prefix}\n{content}"
+                c = Document(page_content=content, metadata=dict(c.metadata))
+            elif not ten_nganh and not sheet_name and not starts_with_heading and last_heading:
+                clean_heading = last_heading.replace("###", "").strip()[:120]
+                content = f"[Mục: {clean_heading}]\n{content}"
+                c = Document(page_content=content, metadata=dict(c.metadata))
+
+            if headings_in_chunk:
+                last_heading = headings_in_chunk[-1].strip()
+
+            filtered_chunks.append(c)
 
     if run_dedup:
         filtered_chunks, dedup_stats = deduplicate_documents(filtered_chunks)
