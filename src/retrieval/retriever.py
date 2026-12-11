@@ -79,6 +79,13 @@ def _extract_content_tokens(text: str) -> list[str]:
     return filtered if filtered else tokens
 
 
+def _extract_bigrams(tokens: list[str]) -> set[str]:
+    """Tạo tập cụm 2 từ liên tiếp để bắt khớp cụm thuật ngữ ngay cả khi toàn câu hỏi không trùng nguyên văn."""
+    if len(tokens) < 2:
+        return set()
+    return {f"{tokens[i]} {tokens[i + 1]}" for i in range(len(tokens) - 1)}
+
+
 def _match_metadata(meta: dict, category: str | None, file_name: str | None) -> bool:
     """Kiểm tra điều kiện lọc metadata cho nhánh BM25."""
     if category and category != "all" and meta.get("category") != category:
@@ -183,7 +190,8 @@ def _build_chroma_filter(
 def _diversify_by_file(docs: list[Document], limit: int, max_per_file: int) -> list[Document]:
     """
     Giới hạn số ứng viên tối đa lấy từ cùng một tệp trong vòng lọc sơ bộ,
-    tránh một bảng Excel nhiều dòng (52 ngành) chiếm trọn toàn bộ Top 20 ứng viên.
+    tránh một bảng Excel nhiều dòng (52 ngành) chiếm trọn toàn bộ Top 20 ứng viên
+    nhưng vẫn giữ đủ độ sâu cho tệp quy chế/chuẩn đầu ra dài.
     """
     selected: list[Document] = []
     overflow: list[Document] = []
@@ -242,7 +250,7 @@ def _bm25_search(
     if file_name and file_name != "all":
         return matched_docs[:candidate_k]
 
-    max_per_file = max(6, candidate_k // 3)
+    max_per_file = max(14, (candidate_k * 3) // 4)
     return _diversify_by_file(matched_docs, limit=candidate_k, max_per_file=max_per_file)
 
 
@@ -279,7 +287,7 @@ def _vector_search(
     if file_name and file_name != "all":
         return raw_docs[:candidate_k]
 
-    max_per_file = max(6, candidate_k // 3)
+    max_per_file = max(14, (candidate_k * 3) // 4)
     return _diversify_by_file(raw_docs, limit=candidate_k, max_per_file=max_per_file)
 
 
@@ -291,7 +299,7 @@ def _rerank_candidates(
 ) -> list[Document]:
     """
     Reranker chấm điểm lại các đoạn ứng viên (Top 20 -> giữ Top 4 tốt nhất)
-    dựa trên điểm hợp nhất RRF, tỷ lệ phủ từ khóa nội dung, khớp cụm định nghĩa
+    dựa trên điểm hợp nhất RRF, tỷ lệ phủ từ khóa + bigram, khớp cụm định nghĩa
     và thưởng khớp chính xác mã số / tên ngành.
     """
     if not rrf_items:
@@ -300,6 +308,7 @@ def _rerank_candidates(
     norm_query = unicodedata.normalize("NFC", query).lower().strip()
     content_tokens = _extract_content_tokens(query)
     query_token_set = set(content_tokens)
+    query_bigrams = _extract_bigrams(content_tokens)
     core_phrase = " ".join(content_tokens)
 
     is_definition_query = any(cue in norm_query for cue in _DEFINITION_CUES)
@@ -313,7 +322,9 @@ def _rerank_candidates(
     for doc, rrf_score in rrf_items:
         doc_key = _doc_unique_key(doc)
         doc_text_lower = unicodedata.normalize("NFC", doc.page_content).lower()
-        doc_tokens = set(_tokenize_vi(doc.page_content))
+        doc_raw_tokens = _tokenize_vi(doc.page_content)
+        doc_tokens = set(doc_raw_tokens)
+        doc_bigrams = _extract_bigrams(_extract_content_tokens(doc.page_content))
         section_hint = unicodedata.normalize("NFC", str(doc.metadata.get("section_hint", ""))).lower()
         ten_nganh = unicodedata.normalize("NFC", str(doc.metadata.get("ten_nganh", ""))).lower().strip()
         ma_nganh = unicodedata.normalize("NFC", str(doc.metadata.get("ma_nganh", ""))).lower().strip()
@@ -321,11 +332,17 @@ def _rerank_candidates(
         # 1. Điểm xếp hạng hợp nhất từ Vector + BM25 (chuẩn hóa về [0, 1])
         norm_rrf = rrf_score / max_rrf
 
-        # 2. Tỷ lệ phủ từ khóa nội dung cốt lõi (đã loại bỏ stopwords)
+        # 2. Tỷ lệ phủ từ khóa đơn & cụm 2 từ liên tiếp (bigram)
         if query_token_set:
             token_overlap = len(query_token_set & doc_tokens) / len(query_token_set)
         else:
             token_overlap = 0.0
+
+        bigram_overlap = (
+            len(query_bigrams & doc_bigrams) / len(query_bigrams)
+            if query_bigrams
+            else token_overlap
+        )
 
         if overlap_out is not None:
             overlap_out[doc_key] = token_overlap
@@ -336,18 +353,25 @@ def _rerank_candidates(
             matched_codes = sum(1 for code in code_tokens if code in doc_text_lower)
             code_bonus = 0.35 * (matched_codes / len(code_tokens))
 
-        # 4. Thưởng khớp cụm từ khóa & mẫu câu định nghĩa / tiêu đề Điều-Chương
-        phrase_bonus = 0.0
+        # 4. Thưởng khớp cụm từ khóa, tiêu đề Điều/Chương & mẫu câu định nghĩa
+        phrase_bonus = 0.12 * bigram_overlap
         if core_phrase and len(core_phrase) >= 3:
             if core_phrase in doc_text_lower:
                 phrase_bonus += 0.12
-            if core_phrase in section_hint or core_phrase in doc_text_lower[:120]:
+            if core_phrase in section_hint or core_phrase in doc_text_lower[:140]:
                 phrase_bonus += 0.10
             if is_definition_query and re.search(
                 rf"\b{re.escape(core_phrase)}\s*(\([^)]+\))?\s*là\b",
                 doc_text_lower,
             ):
                 phrase_bonus += 0.25
+
+        # Thưởng nhẹ nếu nhiều từ khóa câu hỏi xuất hiện ngay trong tiêu đề Điều/Mục
+        if section_hint and query_token_set:
+            sec_tokens = set(_tokenize_vi(section_hint))
+            sec_overlap = len(query_token_set & sec_tokens) / len(query_token_set)
+            if sec_overlap >= 0.4:
+                phrase_bonus += 0.08 * sec_overlap
 
         # 5. Điều chỉnh ưu tiên ngành học khi câu hỏi có/không nhắc tên ngành cụ thể
         major_adjust = 0.0
@@ -362,8 +386,8 @@ def _rerank_candidates(
                 major_adjust = -0.12
 
         final_score = (
-            0.50 * norm_rrf
-            + 0.25 * token_overlap
+            0.48 * norm_rrf
+            + 0.22 * token_overlap
             + code_bonus
             + phrase_bonus
             + major_adjust
