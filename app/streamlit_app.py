@@ -2,6 +2,7 @@ from collections import deque
 import json
 import sys
 import time
+import unicodedata
 from pathlib import Path
 import streamlit as st
 
@@ -37,6 +38,18 @@ SAMPLE_QUESTIONS = [
 
 SESSION_MAX_REQUESTS_PER_MIN = 12
 SESSION_COOLDOWN_SEC = 2.0
+
+
+@st.cache_data(ttl=60, show_spinner=False)
+def get_cached_collection_stats() -> dict:
+    """Cache thống kê metadata ChromaDB trong 60s để tránh quét lại ổ đĩa mỗi lượt chat."""
+    return get_collection_stats()
+
+
+@st.cache_data(ttl=60, show_spinner=False)
+def get_cached_drive_links() -> list[dict]:
+    """Cache danh sách biểu mẫu Google Drive trong 60s."""
+    return load_drive_links()
 
 
 @st.cache_data(show_spinner=False)
@@ -126,15 +139,26 @@ def _check_session_rate_limit(
     return None
 
 
+def _is_not_found_text(answer: str) -> bool:
+    norm = unicodedata.normalize("NFC", str(answer or "")).strip().lower().rstrip(".")
+    return not norm or norm.startswith("mình chưa tìm thấy trong tài liệu")
+
+
 def render_sources(sources: list[dict]):
     if not sources:
         return
     with st.expander(f"🔎 Xem {len(sources)} nguồn tài liệu trích dẫn", expanded=False):
         for idx, src in enumerate(sources, start=1):
+            is_non_paged = (
+                src.get("page") is None
+                or src.get("file_name", "").lower().endswith((".txt", ".md", ".docx"))
+            )
             if src.get("ten_nganh"):
                 loc_text = f"Ngành: **{src['ten_nganh']}** (`{src['ma_nganh']}`)"
             elif src.get("sheet_name"):
                 loc_text = f"Sheet: `{src['sheet_name']}`"
+            elif is_non_paged:
+                loc_text = f"Mục: *{src['section']}*" if src.get("section") else "Toàn văn"
             else:
                 section_info = f" | Mục: *{src['section']}*" if src.get("section") else ""
                 loc_text = f"Trang `{src['page']}`{section_info}"
@@ -177,7 +201,7 @@ def render_quota_widget():
 
 def main():
     init_state()
-    stats = get_collection_stats()
+    stats = get_cached_collection_stats()
     files_by_cat = get_files_by_category(tuple(stats.get("files", [])))
 
     with st.sidebar:
@@ -214,7 +238,7 @@ def main():
 
         st.divider()
         with st.expander("📂 Tra cứu nhanh Biểu mẫu", expanded=False):
-            all_forms = load_drive_links()
+            all_forms = get_cached_drive_links()
             if not all_forms:
                 st.caption("Chưa có dữ liệu biểu mẫu.")
             else:
@@ -287,9 +311,11 @@ def main():
                     if standalone_q != prompt:
                         st.caption(f"🔍 *Câu hỏi đầy đủ ngữ cảnh: {standalone_q}*")
                     full_answer = st.write_stream(token_stream)
+                    if _is_not_found_text(full_answer):
+                        sources = []
                     render_sources(sources)
                 except Exception as exc:
-                    full_answer = f"⚠️ Lỗi hệ thống khi xử lý câu hỏi: `{exc}`"
+                    full_answer = f"⚠️ Lỗi hệ thống khi xử lý câu hỏi: {exc}"
                     sources = []
                     st.error(full_answer)
 
