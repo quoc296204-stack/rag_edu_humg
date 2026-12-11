@@ -1,57 +1,105 @@
+import logging
 import shutil
+import threading
 import time
 from pathlib import Path
+
+import chromadb
+from chromadb.config import Settings
 from langchain_chroma import Chroma
 from langchain_core.documents import Document
 
 import config
 from src.common.models import (
+    AllKeysExhaustedError,
     get_api_keys,
     get_embeddings,
-    get_next_api_key,
     get_wait_seconds_if_all_limited,
-    is_rate_limit_error,
-    mark_key_rate_limited,
 )
+
+logger = logging.getLogger("rag_edu.indexer")
+if not logger.handlers:
+    _handler = logging.StreamHandler()
+    _handler.setFormatter(logging.Formatter("[%(levelname)s] %(message)s"))
+    logger.addHandler(_handler)
+    logger.setLevel(logging.INFO)
+
+_STORE_CACHE_LOCK = threading.Lock()
+_VECTOR_STORE_CACHE: dict[tuple[str, str], Chroma] = {}
+
+
+def clear_vector_store_cache() -> None:
+    """Xóa cache ChromaDB trong tiến trình hiện tại trước khi lập chỉ mục lại."""
+    with _STORE_CACHE_LOCK:
+        _VECTOR_STORE_CACHE.clear()
+    try:
+        chromadb.api.client.SharedSystemClient.clear_system_cache()
+    except Exception:
+        pass
+
+
+def _open_chroma_store(persist_directory: Path, collection_name: str) -> Chroma:
+    """Ưu tiên mở ChromaDB bằng PersistentClient gốc (lõi Rust nhanh) trên mọi luồng."""
+    persist_str = str(persist_directory.resolve())
+    embeddings = get_embeddings()
+
+    try:
+        native_client = chromadb.PersistentClient(path=persist_str)
+        return Chroma(
+            client=native_client,
+            collection_name=collection_name,
+            embedding_function=embeddings,
+        )
+    except Exception as exc:
+        logger.warning(
+            "Khởi tạo PersistentClient gốc thất bại (%s), chuyển sang SegmentAPI...",
+            exc,
+        )
+        try:
+            chromadb.api.client.SharedSystemClient.clear_system_cache()
+        except Exception:
+            pass
+
+        fallback_settings = Settings(
+            chroma_api_impl="chromadb.api.segment.SegmentAPI",
+            is_persistent=True,
+            persist_directory=persist_str,
+            anonymized_telemetry=False,
+        )
+        return Chroma(
+            collection_name=collection_name,
+            embedding_function=embeddings,
+            persist_directory=persist_str,
+            client_settings=fallback_settings,
+        )
 
 
 def _add_batch_with_rotation(
     vector_store: Chroma,
     batch: list[Document],
     ids: list[str],
-    max_rounds: int = 5,
+    max_cooldown_waits: int = 5,
 ) -> None:
-    """Nhúng 1 lô tài liệu vào ChromaDB, tự động xoay vòng key nếu chạm giới hạn 429."""
-    keys = get_api_keys()
-    num_keys = len(keys)
-
-    for round_num in range(1, max_rounds + 1):
-        for _ in range(num_keys):
-            wait_sec = get_wait_seconds_if_all_limited()
-            if wait_sec > 0:
-                sleep_time = round(wait_sec + 1.0, 1)
-                print(f"      ! Toàn bộ {num_keys} key đang nghỉ giới hạn RPM, chờ {sleep_time}s...")
-                time.sleep(sleep_time)
-
-            key = get_next_api_key()
-            key_label = keys.index(key) + 1 if key in keys else 1
-            vector_store._embedding_function = get_embeddings(api_key=key)
-
-            try:
-                vector_store.add_documents(documents=batch, ids=ids)
-                return
-            except Exception as exc:
-                if is_rate_limit_error(exc):
-                    mark_key_rate_limited(key, cooldown_seconds=65.0)
-                    if num_keys > 1:
-                        print(f"      ! Key #{key_label} dính 429, tự động đổi sang key khác...")
-                    continue
+    """Nhúng 1 lô tài liệu nguyên vẹn vào ChromaDB; tạm dừng có kiểm soát nếu toàn bộ key cooldown."""
+    for cycle in range(1, max_cooldown_waits + 1):
+        try:
+            vector_store.add_documents(documents=batch, ids=ids)
+            return
+        except AllKeysExhaustedError as exc:
+            wait_sec = exc.wait_seconds if exc.wait_seconds > 0 else get_wait_seconds_if_all_limited()
+            if wait_sec <= 0 or cycle >= max_cooldown_waits:
+                logger.error("Dừng nạp lô embedding vì không còn API key khả dụng: %s", exc)
                 raise
 
-        if round_num < max_rounds:
-            print(f"      ! Thử lại vòng {round_num}/{max_rounds}...")
-
-    raise RuntimeError("Đã vượt giới hạn Gemini API trên toàn bộ key sau nhiều lần thử lại.")
+            sleep_time = round(wait_sec + 1.0, 1)
+            logger.warning(
+                "Toàn bộ API key đang tạm nghỉ quota (vòng chờ %d/%d). Tạm dừng %.1fs trước khi thử lại lô này...",
+                cycle,
+                max_cooldown_waits,
+                sleep_time,
+            )
+            print(f"      ! Toàn bộ API key đang nghỉ quota, tạm dừng {sleep_time}s rồi tiếp tục...")
+            time.sleep(sleep_time)
 
 
 def build_vector_store(
@@ -65,17 +113,15 @@ def build_vector_store(
     if not chunks:
         raise ValueError("Danh sách chunks rỗng. Hãy kiểm tra tài liệu nguồn trong data/raw/.")
 
+    clear_vector_store_cache()
+
     if reset and persist_directory.exists():
         shutil.rmtree(persist_directory)
 
     persist_directory.mkdir(parents=True, exist_ok=True)
     api_keys = get_api_keys()
 
-    vector_store = Chroma(
-        collection_name=collection_name,
-        embedding_function=get_embeddings(),
-        persist_directory=str(persist_directory),
-    )
+    vector_store = _open_chroma_store(persist_directory, collection_name)
 
     items_to_index: list[tuple[str, Document]] = []
     if not reset:
@@ -112,6 +158,14 @@ def build_vector_store(
         if end < total:
             time.sleep(sleep_between_batches)
 
+    clear_vector_store_cache()
+    try:
+        from src.retrieval.retriever import reset_retriever_cache
+
+        reset_retriever_cache()
+    except Exception:
+        pass
+
     return vector_store
 
 
@@ -119,17 +173,22 @@ def load_vector_store(
     persist_directory: Path = config.CHROMA_DIR,
     collection_name: str = config.COLLECTION_NAME,
 ) -> Chroma:
-    """Tải ChromaDB đã lập chỉ mục."""
+    """Tải ChromaDB đã lập chỉ mục (có cache an toàn đa luồng cho Streamlit)."""
     if not persist_directory.exists():
         raise FileNotFoundError(
             f"Chưa tìm thấy cơ sở dữ liệu vector tại {persist_directory}. "
             "Vui lòng chạy `python scripts/build_index.py` trước."
         )
-    return Chroma(
-        collection_name=collection_name,
-        embedding_function=get_embeddings(),
-        persist_directory=str(persist_directory),
-    )
+
+    cache_key = (str(persist_directory.resolve()), collection_name)
+    with _STORE_CACHE_LOCK:
+        cached = _VECTOR_STORE_CACHE.get(cache_key)
+        if cached is not None:
+            return cached
+
+        store = _open_chroma_store(persist_directory, collection_name)
+        _VECTOR_STORE_CACHE[cache_key] = store
+        return store
 
 
 def get_collection_stats(
