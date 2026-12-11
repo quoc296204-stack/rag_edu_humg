@@ -32,10 +32,13 @@ def main():
         if result["sources"]:
             print("\nNguồn trích dẫn:")
             for s in result["sources"]:
+                is_non_paged = s["file_name"].lower().endswith((".txt", ".md", ".docx"))
                 if s.get("ten_nganh"):
                     loc = f"Ngành {s['ten_nganh']} ({s['ma_nganh']})"
                 elif s.get("sheet_name"):
                     loc = f"Sheet {s['sheet_name']}"
+                elif is_non_paged:
+                    loc = s["section"] if s.get("section") else "Toàn văn"
                 else:
                     loc = f"Trang {s['page']}"
 
