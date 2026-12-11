@@ -9,14 +9,7 @@ from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 
 import config
-from src.common.models import (
-    get_api_keys,
-    get_llm,
-    get_next_api_key,
-    is_rate_limit_error,
-    mark_key_rate_limited,
-)
-from src.common.quota_tracker import record_api_call
+from src.common.models import get_llm
 from src.generation.prompts import CONDENSE_QUESTION_PROMPT, RAG_PROMPT
 from src.retrieval.form_finder import format_form_reply, has_form_intent, search_forms
 from src.retrieval.retriever import retrieve_documents
@@ -140,6 +133,11 @@ _ACADEMIC_CODE_PATTERN = re.compile(r"^(?:hk\d?|[a-z]{1,4}\d{2,7}|\d{7,10})$")
 _VI_SYLLABLE_PATTERN = re.compile(
     r"^(?:ngh|ng|nh|ch|gh|kh|ph|qu|th|tr|b|c|d|g|h|k|l|m|n|p|r|s|t|v|x)?[aeiouy]{1,3}(?:ch|ng|nh|c|m|n|p|t)?$"
 )
+
+# Dấu hiệu câu hỏi nối tiếp cần ngữ cảnh lịch sử trò chuyện
+_FOLLOWUP_CUE_TOKENS: set[str] = {
+    "này", "đó", "kia", "ấy", "trên", "vậy", "thế", "còn", "nó", "họ",
+}
 
 
 def _strip_accents_basic(text: str) -> str:
@@ -302,33 +300,39 @@ def _prepare_user_query(question: str) -> tuple[bool, str]:
     return True, normalized_query
 
 
+def _needs_contextualization(processed_text: str) -> bool:
+    """Chỉ gọi LLM viết lại câu hỏi khi câu hỏi ngắn hoặc có từ chỉ định nối tiếp lượt trước."""
+    tokens = processed_text.split()
+    if len(tokens) <= 7:
+        return True
+    return any(tok in _FOLLOWUP_CUE_TOKENS for tok in tokens)
+
+
+def _is_not_found_answer(answer: str) -> bool:
+    """Kiểm tra câu trả lời có thuộc nhóm không tìm thấy trong tài liệu hay không."""
+    norm = unicodedata.normalize("NFC", answer or "").strip().lower().rstrip(".")
+    return (
+        not norm
+        or norm == "mình chưa tìm thấy trong tài liệu"
+        or norm.startswith("mình chưa tìm thấy trong tài liệu")
+    )
+
+
+def _is_non_paged_file(meta: dict) -> bool:
+    ext = (meta.get("file_ext") or "").lower()
+    fname = (meta.get("file_name") or "").lower()
+    return ext in {".txt", ".md", ".docx"} or fname.endswith((".txt", ".md", ".docx"))
+
+
 def _invoke_prompt_with_rotation(
     prompt: ChatPromptTemplate,
     payload: dict,
     temperature: float = 0.15,
 ) -> str:
-    """Gọi Gemini với cơ chế tự động xoay vòng API key nếu gặp lỗi 429."""
-    keys = get_api_keys()
-    last_exc: Exception | None = None
-
-    for _ in range(len(keys)):
-        key = get_next_api_key()
-        try:
-            llm = get_llm(temperature=temperature, api_key=key)
-            chain = prompt | llm | StrOutputParser()
-            result = chain.invoke(payload)
-            record_api_call("llm", count=1)
-            return result
-        except Exception as exc:
-            last_exc = exc
-            if is_rate_limit_error(exc):
-                mark_key_rate_limited(key)
-                continue
-            raise
-
-    if last_exc is not None:
-        raise last_exc
-    raise RuntimeError("Không có API key khả dụng để gọi Gemini.")
+    """Gọi Gemini thông qua get_llm() đã tích hợp sẵn xoay vòng key và retry."""
+    llm = get_llm(temperature=temperature)
+    chain = prompt | llm | StrOutputParser()
+    return chain.invoke(payload)
 
 
 def _stream_prompt_with_rotation(
@@ -336,32 +340,10 @@ def _stream_prompt_with_rotation(
     payload: dict,
     temperature: float = 0.15,
 ) -> Iterator[str]:
-    """Stream token từ Gemini, tự đổi sang key kế tiếp nếu lỗi 429 xảy ra trước khi sinh token."""
-    keys = get_api_keys()
-    last_exc: Exception | None = None
-
-    for _ in range(len(keys)):
-        key = get_next_api_key()
-        yielded_any = False
-        try:
-            llm = get_llm(temperature=temperature, api_key=key)
-            chain = prompt | llm | StrOutputParser()
-            for chunk in chain.stream(payload):
-                if not yielded_any:
-                    record_api_call("llm", count=1)
-                yielded_any = True
-                yield chunk
-            return
-        except Exception as exc:
-            last_exc = exc
-            if not yielded_any and is_rate_limit_error(exc):
-                mark_key_rate_limited(key)
-                continue
-            raise
-
-    if last_exc is not None:
-        raise last_exc
-    raise RuntimeError("Không có API key khả dụng để gọi Gemini.")
+    """Stream token từ Gemini thông qua get_llm() đã tích hợp sẵn xoay vòng key."""
+    llm = get_llm(temperature=temperature)
+    chain = prompt | llm | StrOutputParser()
+    yield from chain.stream(payload)
 
 
 def _convert_history(chat_history: list[dict] | None) -> list:
@@ -386,7 +368,7 @@ def contextualize_question(question: str, chat_history: list[dict] | None = None
         return question
 
     lc_history = _convert_history(chat_history)
-    if not lc_history:
+    if not lc_history or not _needs_contextualization(processed_text):
         return processed_text
 
     rewritten = _invoke_prompt_with_rotation(
@@ -398,21 +380,27 @@ def contextualize_question(question: str, chat_history: list[dict] | None = None
 
 
 def _build_citation_tag(meta: dict) -> str:
-    """Tạo nhãn trích nguồn chuẩn dạng [tên file - trang/ngành] để LLM gắn vào cuối mỗi ý."""
+    """Tạo nhãn trích nguồn chuẩn dạng [tên file - trang/ngành/mục] để LLM gắn vào cuối mỗi ý."""
     file_name = meta.get("file_name", "tai_lieu")
     ten_nganh = meta.get("ten_nganh", "")
     sheet_name = meta.get("sheet_name", "")
+    section_hint = (meta.get("section_hint") or "").strip()
     page = meta.get("page", 1)
 
     if ten_nganh:
         return f"[{file_name} - Ngành {ten_nganh}]"
     if sheet_name:
         return f"[{file_name} - Sheet {sheet_name}]"
+    if _is_non_paged_file(meta):
+        if section_hint:
+            short_sec = section_hint[:60].rstrip(" -:")
+            return f"[{file_name} - {short_sec}]"
+        return f"[{file_name}]"
     return f"[{file_name} - trang {page}]"
 
 
 def format_docs(docs: list[Document]) -> str:
-    """Định dạng các đoạn ngữ cảnh kèm nhãn nguồn chuẩn [tên file - trang] ở đầu mỗi đoạn."""
+    """Định dạng các đoạn ngữ cảnh kèm nhãn nguồn chuẩn ở đầu mỗi đoạn."""
     blocks: list[str] = []
     for doc in docs:
         tag = _build_citation_tag(doc.metadata)
@@ -428,9 +416,11 @@ def extract_sources(docs: list[Document]) -> list[dict]:
     sources: list[dict] = []
     for doc in docs:
         meta = doc.metadata
+        non_paged = _is_non_paged_file(meta)
+        section_hint = (meta.get("section_hint") or "").strip()
         key = (
             meta.get("file_name"),
-            meta.get("page"),
+            section_hint if non_paged else meta.get("page"),
             meta.get("sheet_name", ""),
             meta.get("ma_nganh", ""),
         )
@@ -440,13 +430,14 @@ def extract_sources(docs: list[Document]) -> list[dict]:
         sources.append(
             {
                 "file_name": meta.get("file_name", "Unknown"),
+                "file_ext": meta.get("file_ext", ""),
                 "category": meta.get("category", ""),
-                "page": meta.get("page", 1),
+                "page": None if non_paged else meta.get("page", 1),
                 "sheet_name": meta.get("sheet_name", ""),
                 "ten_nganh": meta.get("ten_nganh", ""),
                 "ma_nganh": meta.get("ma_nganh", ""),
                 "link_chi_tiet": meta.get("link_chi_tiet", ""),
-                "section": meta.get("section_hint", ""),
+                "section": section_hint,
                 "snippet": doc.page_content[:300].replace("\n", " ") + "...",
             }
         )
@@ -484,8 +475,9 @@ def _prepare_rag_execution(
                 "sources": [
                     {
                         "file_name": m["file_name"],
+                        "file_ext": "",
                         "category": "bieu_mau (Google Drive)",
-                        "page": 1,
+                        "page": None,
                         "sheet_name": "",
                         "ten_nganh": "",
                         "ma_nganh": "",
@@ -550,9 +542,10 @@ def ask_rag(
         payload={"context": prepared["context"], "question": prepared["standalone_query"]},
         temperature=0.15,
     )
+    sources = [] if _is_not_found_answer(answer) else prepared["sources"]
     return {
         "answer": answer,
-        "sources": prepared["sources"],
+        "sources": sources,
         "standalone_query": prepared["standalone_query"],
     }
 
@@ -580,9 +573,20 @@ def stream_rag(
 
         return _direct_stream(), prepared["sources"], prepared["standalone_query"]
 
-    token_stream = _stream_prompt_with_rotation(
+    sources_ref = prepared["sources"]
+    raw_stream = _stream_prompt_with_rotation(
         prompt=RAG_PROMPT,
         payload={"context": prepared["context"], "question": prepared["standalone_query"]},
         temperature=0.15,
     )
-    return token_stream, prepared["sources"], prepared["standalone_query"]
+
+    def _guarded_stream() -> Iterator[str]:
+        collected: list[str] = []
+        for chunk in raw_stream:
+            collected.append(chunk)
+            yield chunk
+        full_answer = "".join(collected)
+        if _is_not_found_answer(full_answer):
+            sources_ref.clear()
+
+    return _guarded_stream(), sources_ref, prepared["standalone_query"]
